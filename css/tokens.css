@@ -2,6 +2,8 @@
  * Design tokens (single source of truth for theme + brand).
  * Contrast pairs were checked against WCAG AA (4.5:1 for text):
  *   --on-primary is chosen per brand/theme by contrast, not assumed white.
+ * Light theme: --accent, --success and --warning are text colors that also sit on their own 12-14% tint
+ * (active links, status pills, delta badges), so they are darker than the dark-theme values. Worst case >= 4.8:1.
  */
 :root {
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -66,8 +68,8 @@
   --hairline: rgba(0, 0, 0, 0.08);
   --text: #0c1f1e;
   --muted: #4f6462;
-  --success: #047857;
-  --warning: #b45309;
+  --success: #04694c;
+  --warning: #994708;
   --danger: #b91c1c;
   --info: #1d4ed8;
   --overlay: rgba(12, 31, 30, 0.45);
@@ -87,10 +89,10 @@
 :root[data-theme="dark"][data-brand="blue"]    { --primary: #3b82f6; --on-primary: #04110f; --accent: #60a5fa; }
 :root[data-theme="dark"][data-brand="amber"]   { --primary: #f59e0b; --on-primary: #04110f; --accent: #fbbf24; }
 
-:root[data-theme="light"][data-brand="teal"]    { --primary: #0d9488; --on-primary: #04110f; --accent: #0f766e; }
-:root[data-theme="light"][data-brand="emerald"] { --primary: #059669; --on-primary: #04110f; --accent: #047857; }
+:root[data-theme="light"][data-brand="teal"]    { --primary: #0d9488; --on-primary: #04110f; --accent: #0e6b64; }
+:root[data-theme="light"][data-brand="emerald"] { --primary: #059669; --on-primary: #04110f; --accent: #046d4f; }
 :root[data-theme="light"][data-brand="blue"]    { --primary: #2563eb; --on-primary: #ffffff; --accent: #1d4ed8; --hover-shade: #000; }
-:root[data-theme="light"][data-brand="amber"]   { --primary: #d97706; --on-primary: #04110f; --accent: #b45309; }
+:root[data-theme="light"][data-brand="amber"]   { --primary: #d97706; --on-primary: #04110f; --accent: #9d4808; }
 
 :root {
   /* Hover moves the primary color away from --on-primary, so text contrast never drops (checked per brand). */

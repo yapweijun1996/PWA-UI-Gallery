@@ -6,9 +6,9 @@
   "name": "Button",
   "kind": "COMPONENT",
   "category": "basic",
-  "summary": "Triggers an action. A native button with variants, sizes, icons and loading, disabled and toggle states.",
+  "summary": "Triggers an action. A native button with variants, sizes, SVG icons and loading, disabled and toggle states.",
   "tags": ["basic", "action", "html", "css", "react", "pwa"],
-  "revision": "0.1.0-draft",
+  "revision": "0.2.0-draft",
   "lifecycle": "DRAFT",
   "frameworks": [
     { "id": "html", "default": true, "status": "RUNS_IN_GALLERY" },
@@ -30,14 +30,31 @@
   "variants": ["primary", "secondary", "outline", "ghost", "danger", "link"],
   "examples": [
     { "id": "icon-button", "title": "Icon button", "description": "Icon only. The accessible name comes from aria-label.", "behavior": "Markup only." },
+    { "id": "svg-button", "title": "SVG icons", "description": "Self-contained inline SVG, no sprite or icon library: an outline icon, a solid icon and an icon-only button.", "behavior": "Markup only. Outline icons keep their own stroke attributes; solid icons set fill=\"currentColor\"." },
     { "id": "loading-button", "title": "Loading button", "description": "Shows a spinner with aria-busy while work is running.", "behavior": "Set aria-busy and aria-disabled to \"true\" while loading and remove them when done. The gallery wires this for the demo." },
     { "id": "toggle-button", "title": "Toggle button", "description": "On/off button that reports its state with aria-pressed.", "behavior": "Flip aria-pressed between \"true\" and \"false\" on click. The gallery wires this for the demo." },
     { "id": "button-group", "title": "Button group", "description": "Related buttons joined together; here one is pressed at a time.", "behavior": "Keep aria-pressed=\"true\" on the selected button only. The gallery wires this for the demo." },
     { "id": "copy-button", "title": "Copy button", "description": "Copies text, then confirms with a changed label.", "behavior": "Call navigator.clipboard.writeText, then swap the label for a moment. Report failures visibly. The gallery wires this for the demo." },
     { "id": "link-button", "title": "Link button", "description": "An anchor styled as a button, for navigation instead of actions.", "behavior": "Markup only. Use a real href." }
   ],
+  "svg_support": {
+    "status": "RUNS_IN_GALLERY",
+    "supported": [
+      "inline <svg> (outline or solid)",
+      "<svg><use href=\"#id\"/></svg> from a same-origin sprite",
+      "<img src=\"icon.svg\"> (sized to the button, but it cannot take the text color)"
+    ],
+    "rules": [
+      "Mark decorative icons aria-hidden=\"true\".",
+      "Icon-only buttons (data-icon=\"only\") need an aria-label on the button.",
+      "Outline icons: leave out fill and the stylesheet draws a 2px round stroke in the text color, or copy an icon that sets fill=\"none\" with its own stroke attributes.",
+      "Solid icons: set fill=\"currentColor\" on the <svg>. The stylesheet does not override an svg that sets fill.",
+      "Give the <svg> a viewBox. Its size follows the font size (1.125em, or 1.25em for icon-only); do not set pixel sizes.",
+      "Keep the icon a direct child of the button."
+    ]
+  },
   "dependencies": [
-    { "id": "icons", "kind": "sprite", "status": "GALLERY_ONLY", "note": "Examples reference the gallery SVG sprite (#i-*). Bring your own icons elsewhere." }
+    { "id": "icons", "kind": "none", "status": "NOT_REQUIRED", "note": "Button needs no icon library. Most gallery examples use the gallery SVG sprite (#i-*); the SVG icons example is self-contained." }
   ],
   "accessibility": {
     "status": "NOT_RUN",
@@ -45,7 +62,7 @@
     "keyboard": "Tab focuses, Enter and Space activate. A disabled button leaves the tab order. A loading button keeps focus and uses aria-disabled.",
     "contrast": "Text colors come from tokens checked against WCAG AA 4.5:1 (see the Theme tab). Disabled buttons are exempt but are dimmed, not hidden.",
     "motion": "The loading spinner rotates; it stops under prefers-reduced-motion and the label still says what is happening.",
-    "checks_pending": ["icon-only buttons have an aria-label (manual)", "44px touch targets on coarse pointers (manual)", "screen reader pass", "forced-colors check"]
+    "checks_pending": ["icon-only buttons have an aria-label (manual)", "decorative SVG icons are aria-hidden (manual)", "44px touch targets on coarse pointers (manual)", "screen reader pass", "forced-colors check"]
   },
   "usage_constraints": [
     "Use a button for actions and a link for navigation.",

@@ -1,5 +1,7 @@
 // React adapter for the Button asset. Status: NOT_RUN (no React toolchain in this repo yet).
 // It only maps props to the data attributes that button.css already understands.
+// Icons: pass an inline <svg> as a child and set icon to "start", "end" or "only". Mark decorative icons
+// aria-hidden="true". Solid icons set fill="currentColor"; outline icons can leave fill out (see button.css).
 import * as React from "react";
 import "../button.css";
 

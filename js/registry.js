@@ -25,6 +25,15 @@ export async function getText(path) {
 
 export const loadIndex = () => getJSON("registry/index.json");
 
+/** Categories that have at least one published component, each with its real component count. */
+export const publishedCategories = (index) =>
+  index.categories
+    .map((c) => ({ ...c, count: index.components.filter((x) => x.category === c.id).length }))
+    .filter((c) => c.count > 0);
+
+/** Tags used by at least one published component. */
+export const publishedTags = (index) => [...new Set(index.components.flatMap((c) => c.tags))].sort();
+
 export async function loadComponent(index, id) {
   const meta = index.components.find((c) => c.id === id);
   if (!meta) return null;

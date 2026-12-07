@@ -1,12 +1,16 @@
 // Service worker: precache the app shell, network-first for everything else.
 // A new version waits until the user chooses to reload (no forced activation).
-const VERSION = "0.2.0";
+const VERSION = "0.4.0";
 const CACHE = `uig-shell-${VERSION}`;
 const SHELL = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "assets/icon.svg",
+  "assets/icon-192.png",
+  "assets/icon-512.png",
+  "assets/icon-maskable-512.png",
+  "assets/apple-touch-icon.png",
   "css/tokens.css",
   "css/styles.css",
   "js/app.js",

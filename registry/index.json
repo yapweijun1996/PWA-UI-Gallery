@@ -26,7 +26,7 @@
       "name": "Button",
       "category": "basic",
       "kind": "COMPONENT",
-      "summary": "Triggers an action. A native button with variants, sizes, icons and loading, disabled and toggle states.",
+      "summary": "Triggers an action. A native button with variants, sizes, SVG icons and loading, disabled and toggle states.",
       "tags": ["basic", "action", "html", "css", "react", "pwa"],
       "lifecycle": "DRAFT",
       "href": "registry/button/button.json"

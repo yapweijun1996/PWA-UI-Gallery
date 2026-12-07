@@ -1,9 +1,11 @@
 /*
- * Button (UI asset, draft 0.1.0). Plain CSS, no framework, no JS needed.
+ * Button (UI asset, draft 0.2.0). Plain CSS, no framework, no JS needed.
  * Use a native <button> for actions and an <a> for navigation.
  * Configure with data attributes: data-variant, data-size, data-radius,
  * data-icon (none | start | end | only), data-block.
  * States use native/ARIA attributes: disabled, aria-disabled, aria-busy, aria-pressed.
+ * Icons: put an inline <svg> (or a <use> sprite) inside the button. It takes the text color and
+ * scales with the font size. Outline icons need no extra attributes; filled icons set fill="currentColor".
  * Theme values come from CSS custom properties and fall back to light defaults.
  */
 .ui-btn {
@@ -42,10 +44,17 @@
 .ui-btn:focus-visible { outline: 2px solid var(--focus, #0f766e); outline-offset: 2px; }
 .ui-btn:active { transform: translateY(0.5px); }
 
-.ui-btn svg {
+/* Icons. Size follows the font size, so do not set pixel sizes on the icon. */
+.ui-btn svg,
+.ui-btn img {
   flex: none;
   width: 1.125em;
   height: 1.125em;
+}
+/* An <svg> with no fill attribute (such as a <use> sprite icon) is drawn as a 2px round outline in the text
+ * color. An <svg> that sets its own fill (fill="currentColor" for solid icons, fill="none" with its own
+ * stroke for copied outline icons) keeps its attributes. An <img> cannot take the text color. */
+.ui-btn svg:not([fill]) {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -92,7 +101,8 @@
 /* ---- layout helpers ---- */
 .ui-btn[data-block="true"] { display: flex; width: 100%; }
 .ui-btn[data-icon="only"] { width: var(--btn-h); padding-inline: 0; }
-.ui-btn[data-icon="only"] svg { width: 1.25em; height: 1.25em; }
+.ui-btn[data-icon="only"] svg,
+.ui-btn[data-icon="only"] img { width: 1.25em; height: 1.25em; }
 
 /* ---- states ---- */
 .ui-btn[aria-pressed="true"] {

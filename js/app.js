@@ -1,13 +1,12 @@
 // App shell: router, sidebar, command palette, mobile drawer, service worker.
-import { applyTheme } from "./theme.js";
+import { applyTheme, THEMES, getThemePref, setThemePref } from "./theme.js";
 import { toast, initPopover, esc, icon } from "./ui.js";
-import { loadIndex, loadComponent } from "./registry.js";
+import { loadIndex, loadComponent, publishedCategories, publishedTags } from "./registry.js";
 import { loadModule } from "./components/index.js";
 import {
   topNavHTML,
   sidebarHTML,
   listView,
-  placeholderView,
   notFoundView,
   errorView,
   detailView,
@@ -19,7 +18,6 @@ const $ = (sel) => document.querySelector(sel);
 const main = $("#main");
 
 let index = null;
-let tagsExpanded = false;
 let firstRender = true;
 
 applyTheme();
@@ -34,12 +32,7 @@ function parseRoute() {
   return { parts, query: Object.fromEntries(new URLSearchParams(q || "")) };
 }
 
-const PLACEHOLDERS = {
-  pages: ["Pages", "Full page and site templates (landing pages, dashboards, storefronts) are planned but not built yet."],
-  "design-system": ["Design System", "A browsable view of tokens, type and spacing is planned. For now, colors are listed in the Theme tab of each component."],
-  playground: ["Playground", "A standalone playground is not built. Use the Props panel on a component page to try settings live."],
-  docs: ["Docs", "Documentation pages are not published here yet."],
-};
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 async function render() {
   const { parts, query } = parseRoute();
@@ -64,7 +57,7 @@ async function render() {
   let title = "PWA UI Gallery";
 
   if (section === "components") {
-    const cat = parts[1] ? index.categories.find((c) => c.id === parts[1]) : null;
+    const cat = parts[1] ? publishedCategories(index).find((c) => c.id === parts[1]) : null;
     route.category = cat?.id || null;
 
     if (parts.length === 1) {
@@ -72,7 +65,7 @@ async function render() {
       listView(main, {
         index,
         title,
-        lead: `${index.total_planned} assets are planned (design only). ${index.components.length} published.`,
+        lead: plural(index.components.length, "component"),
         items: index.components,
       });
     } else if (!cat) {
@@ -81,7 +74,7 @@ async function render() {
     } else if (parts.length === 2) {
       title = cat.label;
       const items = index.components.filter((c) => c.category === cat.id);
-      listView(main, { index, title, lead: `${cat.planned} planned · ${items.length} published`, items });
+      listView(main, { index, title, lead: plural(items.length, "component"), items });
     } else {
       const found = await loadComponent(index, parts[2]).catch(() => undefined);
       if (found === undefined) {
@@ -100,16 +93,18 @@ async function render() {
       }
     }
   } else if (section === "tag" && parts[1]) {
-    route.tag = parts[1];
-    title = `#${parts[1]}`;
-    const items = index.components.filter((c) => c.tags.includes(parts[1]));
-    listView(main, { index, title, lead: `${items.length} published component${items.length === 1 ? "" : "s"} with this tag`, items });
+    if (publishedTags(index).includes(parts[1])) {
+      route.tag = parts[1];
+      title = `#${parts[1]}`;
+      const items = index.components.filter((c) => c.tags.includes(parts[1]));
+      listView(main, { index, title, lead: `${plural(items.length, "component")} with this tag`, items });
+    } else {
+      title = "Not found";
+      notFoundView(main, "This tag");
+    }
   } else if (section === "mcp") {
     title = "AI Agent (MCP)";
     await mcpView(main, index);
-  } else if (PLACEHOLDERS[section]) {
-    title = PLACEHOLDERS[section][0];
-    placeholderView(main, { title, text: PLACEHOLDERS[section][1] });
   } else {
     title = "Not found";
     notFoundView(main, "This page");
@@ -132,29 +127,36 @@ async function render() {
 let lastRoute = { section: "components", category: null, tag: null };
 
 function renderSidebars(route) {
-  const html = sidebarHTML(index, route, tagsExpanded);
+  const html = sidebarHTML(index, route);
   $("#sidebar").innerHTML = html;
   $("#drawerSidebar").innerHTML = html;
 }
 
 document.addEventListener("click", (e) => {
-  const more = e.target.closest("[data-tag-more]");
-  if (more) {
-    tagsExpanded = !tagsExpanded;
-    const inDrawer = !!more.closest("#navDrawer");
-    renderSidebars(lastRoute);
-    (inDrawer ? $("#drawerSidebar") : $("#sidebar")).querySelector("[data-tag-more]")?.focus();
-  }
   if (e.target.closest("#navDrawer a")) $("#navDrawer").close();
 });
 
 window.addEventListener("hashchange", render);
 
 /* =========================================================
-   Header: popovers, drawer, command palette
+   Header: theme menu, drawer, command palette
    ========================================================= */
-initPopover($("#bellBtn"), $("#bellPanel"));
-initPopover($("#avatarBtn"), $("#avatarPanel"));
+const themeMenu = $("#themeMenu");
+function renderThemeMenu() {
+  const pref = getThemePref();
+  themeMenu.innerHTML = THEMES.map(
+    (t) => `<button type="button" role="menuitemradio" data-theme-pref="${t.id}" aria-checked="${t.id === pref}">${icon(t.icon)}<span>${t.label}</span>${icon("check", "menu-check")}</button>`
+  ).join("");
+  // The button shows the theme that is in effect now, so "System" still reads as sun or moon.
+  $("#themeBtnIcon").setAttribute("href", document.documentElement.dataset.theme === "light" ? "#i-sun" : "#i-moon");
+}
+renderThemeMenu();
+document.addEventListener("themechange", renderThemeMenu);
+initPopover($("#themeBtn"), themeMenu);
+themeMenu.addEventListener("click", (e) => {
+  const item = e.target.closest("[data-theme-pref]");
+  if (item) setThemePref(item.dataset.themePref);
+});
 
 const drawer = $("#navDrawer");
 $("#menuBtn").addEventListener("click", () => drawer.showModal());
@@ -181,10 +183,10 @@ function searchItems() {
   index.components.forEach((c) =>
     items.push({ type: "Component", icon: "layers", label: c.name, sub: c.summary, href: `#/components/${c.category}/${c.id}`, hay: [c.name, c.summary, c.category, ...c.tags].join(" ").toLowerCase() })
   );
-  index.categories.forEach((c) =>
-    items.push({ type: "Category", icon: c.icon, label: c.label, sub: `${c.planned} planned`, href: `#/components/${c.id}`, hay: `${c.label} ${c.id}`.toLowerCase() })
+  publishedCategories(index).forEach((c) =>
+    items.push({ type: "Category", icon: c.icon, label: c.label, sub: plural(c.count, "component"), href: `#/components/${c.id}`, hay: `${c.label} ${c.id}`.toLowerCase() })
   );
-  index.tags.forEach((t) => items.push({ type: "Tag", icon: "list", label: `#${t}`, sub: "Tag", href: `#/tag/${encodeURIComponent(t)}`, hay: t.toLowerCase() }));
+  publishedTags(index).forEach((t) => items.push({ type: "Tag", icon: "list", label: `#${t}`, sub: "Tag", href: `#/tag/${encodeURIComponent(t)}`, hay: t.toLowerCase() }));
   TOP_NAV.filter((n) => n.id !== "components").forEach((n) =>
     items.push({ type: "Section", icon: n.icon, label: n.label, sub: "Section", href: n.href, hay: n.label.toLowerCase() })
   );

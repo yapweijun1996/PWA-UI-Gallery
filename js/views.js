@@ -1,9 +1,9 @@
 // View renderers. Each returns/places HTML for the <main> area.
 import { esc, icon, toast, copyText, download, openText, initPopover, initTablist } from "./ui.js";
 import { highlight } from "./highlight.js";
-import { getJSON, getText } from "./registry.js";
+import { getJSON, getText, publishedCategories, publishedTags } from "./registry.js";
 import { state, save, getProps, resetProps, isStarred, toggleStar } from "./state.js";
-import { BRANDS, getThemePref, getBrand, setThemePref, setBrand, contrastRatio, token } from "./theme.js";
+import { THEMES, BRANDS, getThemePref, getBrand, setThemePref, setBrand, contrastRatio, token } from "./theme.js";
 
 let selectMainTab = () => {};
 let themeHandler = null;
@@ -14,13 +14,10 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 /* =========================================================
    Shared pieces
    ========================================================= */
+// Only sections that exist. Add an entry here together with its route in app.js.
 export const TOP_NAV = [
   { id: "components", label: "Components", icon: "grid", href: "#/components" },
-  { id: "pages", label: "Pages", icon: "file", href: "#/pages" },
-  { id: "design-system", label: "Design System", icon: "palette", href: "#/design-system" },
-  { id: "playground", label: "Playground", icon: "play", href: "#/playground" },
   { id: "mcp", label: "AI Agent (MCP)", icon: "bot", href: "#/mcp" },
-  { id: "docs", label: "Docs", icon: "book", href: "#/docs" },
 ];
 
 export function topNavHTML(section) {
@@ -30,41 +27,29 @@ export function topNavHTML(section) {
   ).join("");
 }
 
-export function sidebarHTML(index, route, tagsExpanded) {
-  const published = index.components.length;
+// Sidebar: only what is published. Categories and tags come from the published components themselves.
+export function sidebarHTML(index, route) {
   const catId = route.category || null;
   const allActive = route.section === "components" && !catId;
-  const cats = index.categories
+  const cats = publishedCategories(index)
     .map(
       (c) => `<li><a class="side-link" href="#/components/${c.id}"${catId === c.id ? ' aria-current="page"' : ""}>
         ${icon(c.icon)}<span class="side-link__label">${esc(c.label)}</span>
-        <span class="count"><span class="visually-hidden">planned: </span>${c.planned}</span></a></li>`
+        <span class="count">${c.count}</span></a></li>`
     )
     .join("");
-  const shown = tagsExpanded ? index.tags : index.tags.slice(0, 8);
-  const more = index.tags.length > 8;
   return `
-    <div class="side-card">
-      <span class="side-card__icon">${icon("layers")}</span>
-      <div><strong>UI Components</strong><small>${index.total_planned} planned · ${published} published</small></div>
-    </div>
     <nav aria-label="Component categories">
       <ul class="side-list">
         <li><a class="side-link" href="#/components"${allActive ? ' aria-current="page"' : ""}>${icon("grid")}<span class="side-link__label">All Components</span>
-          <span class="count"><span class="visually-hidden">planned: </span>${index.total_planned}</span></a></li>
+          <span class="count">${index.components.length}</span></a></li>
         ${cats}
       </ul>
     </nav>
     <h2 class="side-h">Tags</h2>
     <ul class="tag-cloud">
-      ${shown.map((t) => `<li><a class="chip" href="#/tag/${encodeURIComponent(t)}"${route.tag === t ? ' aria-current="page"' : ""}>${esc(t)}</a></li>`).join("")}
-      ${more ? `<li><button type="button" class="chip" data-tag-more aria-expanded="${tagsExpanded}" aria-label="${tagsExpanded ? "Show fewer tags" : "Show all tags"}">${tagsExpanded ? "less" : "…"}</button></li>` : ""}
-    </ul>
-    <a class="mcp-card" href="#/mcp">
-      <span class="mcp-card__icon">${icon("zap")}</span>
-      <span class="mcp-card__text"><strong>AI Agent (MCP)</strong><small>Search, read specs, and reuse UI components via MCP.</small></span>
-      ${icon("arrow-right")}
-    </a>`;
+      ${publishedTags(index).map((t) => `<li><a class="chip" href="#/tag/${encodeURIComponent(t)}"${route.tag === t ? ' aria-current="page"' : ""}>${esc(t)}</a></li>`).join("")}
+    </ul>`;
 }
 
 const chip = (status) => `<span class="status status--${status.toLowerCase().replace(/_/g, "-")}">${esc(status.replace(/_/g, " "))}</span>`;
@@ -91,33 +76,20 @@ export function listView(main, { index, title, lead, items }) {
       <h1 id="page-title" tabindex="-1">${esc(title)}</h1>
       <p>${esc(lead)}</p>
     </header>
-    ${
-      items.length
-        ? `<ul class="component-list">${items
-            .map((c) => {
-              const cat = index.categories.find((x) => x.id === c.category);
-              return `<li><a class="component-card" href="#/components/${c.category}/${c.id}">
-                <span class="component-card__icon">${icon("layers")}</span>
-                <span class="component-card__body">
-                  <strong>${esc(c.name)}</strong>
-                  <span>${esc(c.summary)}</span>
-                  <small>${esc(cat?.label || c.category)} · ${esc(c.lifecycle)}</small>
-                </span>
-                ${icon("chevron-right")}
-              </a></li>`;
-            })
-            .join("")}</ul>`
-        : emptyState("Nothing published here yet", "These assets are planned (design only). Published components appear here once they are built.", {
-            href: "#/components",
-            label: "See published components",
-          })
-    }`;
-}
-
-export function placeholderView(main, { title, text }) {
-  main.innerHTML = `
-    <header class="page-head"><h1 id="page-title" tabindex="-1">${esc(title)}</h1></header>
-    ${emptyState("Not built yet", text, { href: "#/components", label: "Back to components" })}`;
+    <ul class="component-list">${items
+      .map((c) => {
+        const cat = index.categories.find((x) => x.id === c.category);
+        return `<li><a class="component-card" href="#/components/${c.category}/${c.id}">
+          <span class="component-card__icon">${icon("layers")}</span>
+          <span class="component-card__body">
+            <strong>${esc(c.name)}</strong>
+            <span>${esc(c.summary)}</span>
+            <small>${esc(cat?.label || c.category)} · ${esc(c.lifecycle)}</small>
+          </span>
+          ${icon("chevron-right")}
+        </a></li>`;
+      })
+      .join("")}</ul>`;
 }
 
 export function notFoundView(main, what) {
@@ -410,9 +382,7 @@ function previewPanel(panel, { comp, mod, props }) {
       <section class="panel theme-panel" aria-labelledby="theme-h">
         <div class="panel-head"><h2 id="theme-h">Theme</h2></div>
         <div class="seg-radio seg-radio--big" role="radiogroup" aria-label="Color theme" id="themeGroup">
-          ${[["light", "sun", "Light"], ["dark", "moon", "Dark"], ["system", "monitor", "System"]]
-            .map(([id, ic, l]) => `<label><input type="radio" name="theme" value="${id}"${themePref === id ? " checked" : ""}><span>${icon(ic)}${l}</span></label>`)
-            .join("")}
+          ${THEMES.map((th) => `<label><input type="radio" name="theme" value="${th.id}"${themePref === th.id ? " checked" : ""}><span>${icon(th.icon)}${th.label}</span></label>`).join("")}
         </div>
         <div class="brand-row">
           <span class="swatches" aria-hidden="true"><i style="background:var(--primary)"></i><i style="background:var(--success)"></i><i style="background:var(--info)"></i><i style="background:var(--text)"></i></span>
@@ -536,6 +506,9 @@ function wirePreview(panel, { comp, mod, props }) {
   if (themeHandler) document.removeEventListener("themechange", themeHandler);
   themeHandler = () => {
     if (propsTab === "theme" && propsBody.isConnected) renderPropsBody();
+    const radio = $(`input[name="theme"][value="${getThemePref()}"]`, panel);
+    if (radio) radio.checked = true; // the top bar menu can change the theme too
+    $("#brandSelect", panel).value = getBrand();
   };
   document.addEventListener("themechange", themeHandler);
 

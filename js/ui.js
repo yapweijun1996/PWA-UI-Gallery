@@ -106,7 +106,7 @@ document.addEventListener("keydown", (e) => {
 export function initPopover(btn, panel) {
   if (!btn || !panel) return;
   const isMenu = panel.getAttribute("role") === "menu";
-  const items = () => [...panel.querySelectorAll('[role="menuitem"]')];
+  const items = () => [...panel.querySelectorAll('[role^="menuitem"]')];
 
   btn.addEventListener("click", () => {
     if (openPop && openPop.btn === btn) return closePop();
@@ -114,7 +114,7 @@ export function initPopover(btn, panel) {
     panel.hidden = false;
     btn.setAttribute("aria-expanded", "true");
     openPop = { btn, panel };
-    if (isMenu) items()[0]?.focus();
+    if (isMenu) (items().find((i) => i.getAttribute("aria-checked") === "true") || items()[0])?.focus();
   });
   if (isMenu) {
     btn.addEventListener("keydown", (e) => {
@@ -133,7 +133,7 @@ export function initPopover(btn, panel) {
       if (e.key === "Tab") closePop();
     });
     panel.addEventListener("click", (e) => {
-      if (e.target.closest('[role="menuitem"]')) closePop(true);
+      if (e.target.closest('[role^="menuitem"]')) closePop(true);
     });
   }
 }

@@ -7,6 +7,19 @@ const VARIANTS = ["primary", "secondary", "outline", "ghost", "danger", "link"];
 const VARIANT_LABEL = { primary: "Primary", secondary: "Secondary", outline: "Outline", ghost: "Ghost", danger: "Delete", link: "Link" };
 const SIZE_LABEL = { sm: "Small", md: "Medium", lg: "Large" };
 
+/*
+ * Self-contained SVG icons: no sprite and no icon library needed. Outline icons keep their own stroke attributes,
+ * and the solid icon sets fill="currentColor". Both follow the button's text color.
+ */
+const outlineSvg = (path) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"\n  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">\n  ${path}\n</svg>`;
+const solidSvg = (path) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">\n  ${path}\n</svg>`;
+const INLINE_ICONS = {
+  plus: outlineSvg('<path d="M12 5v14M5 12h14"/>'),
+  close: outlineSvg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  play: solidSvg('<path d="M8 5v14l11-7z"/>'),
+};
+
 const svg = (id, cls = "") => `<svg${cls ? ` class="${cls}"` : ""} aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
 /**
@@ -21,6 +34,7 @@ function button(o = {}) {
     icon = "none",
     iconId = "download",
     iconClass = "",
+    iconSvg = "",
     block = false,
     loading = false,
     disabled = false,
@@ -39,6 +53,14 @@ function button(o = {}) {
   if (icon === "only") attrs.push(`aria-label="${label}"`);
   attrs.push(...extra);
 
+  if (iconSvg) {
+    // Inline SVG is long, so lay the button out over several lines.
+    const indent = (t) => t.split("\n").map((l) => `  ${l}`).join("\n");
+    const lines = icon === "only" ? [indent(iconSvg)] : icon === "end" ? [`  ${label}`, indent(iconSvg)] : [indent(iconSvg), `  ${label}`];
+    const open = `<button ${attrs.join(" ")}>`;
+    const head = open.length <= 84 ? open : `<button ${attrs.slice(0, 2).join(" ")}\n  ${attrs.slice(2).join(" ")}>`;
+    return `${head}\n${lines.join("\n")}\n</button>`;
+  }
   const ic = svg(iconId, iconClass);
   const inner = icon === "only" ? ic : icon === "start" ? ic + label : icon === "end" ? label + ic : label;
   const oneLine = `<button ${attrs.join(" ")}>${inner}</button>`;
@@ -90,6 +112,13 @@ const examples = {
       button({ variant: "outline", size: p.size, radius: p.radius, icon: "only", iconId: "share", label: "Share" }),
       button({ variant: "outline", size: p.size, radius: p.radius, icon: "only", iconId: "copy", label: "Copy link" }),
       button({ variant: "outline", size: p.size, radius: p.radius, icon: "only", iconId: "download", label: "Download" }),
+    ].join("\n"),
+
+  "svg-button": (p) =>
+    [
+      button({ variant: "primary", size: p.size, radius: p.radius, icon: "start", iconSvg: INLINE_ICONS.plus, label: "Add item" }),
+      button({ variant: "outline", size: p.size, radius: p.radius, icon: "start", iconSvg: INLINE_ICONS.play, label: "Play" }),
+      button({ variant: "ghost", size: p.size, radius: p.radius, icon: "only", iconSvg: INLINE_ICONS.close, label: "Close" }),
     ].join("\n"),
 
   "loading-button": (p) =>
@@ -249,6 +278,6 @@ export default {
   notes: {
     variantsLead: "Each one only changes <code>data-variant</code>; size and radius follow your Props settings.",
     responsive: "Button labels never wrap. A row of buttons wraps onto the next line when the width runs out, and a full-width button fills its container.",
-    a11y: "Buttons are native <code>&lt;button&gt;</code> elements, so Tab, Enter and Space work without extra code. Icon-only buttons need an <code>aria-label</code>.",
+    a11y: "Buttons are native <code>&lt;button&gt;</code> elements, so Tab, Enter and Space work without extra code. Icon-only buttons need an <code>aria-label</code>, and decorative SVG icons should be <code>aria-hidden</code>.",
   },
 };

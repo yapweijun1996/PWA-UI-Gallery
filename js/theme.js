@@ -2,6 +2,12 @@
 const root = document.documentElement;
 const media = matchMedia("(prefers-color-scheme: light)");
 
+export const THEMES = [
+  { id: "light", label: "Light", icon: "sun" },
+  { id: "dark", label: "Dark", icon: "moon" },
+  { id: "system", label: "System", icon: "monitor" },
+];
+
 export const BRANDS = [
   { id: "teal", label: "Teal" },
   { id: "emerald", label: "Emerald" },
@@ -24,7 +30,7 @@ const write = (key, value) => {
   }
 };
 
-export const getThemePref = () => read("uig.theme", "dark");
+export const getThemePref = () => read("uig.theme", "system");
 export const getBrand = () => read("uig.brand", "teal");
 
 export function applyTheme() {
