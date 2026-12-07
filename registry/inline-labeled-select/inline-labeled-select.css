@@ -1,0 +1,104 @@
+/*
+ * Inline Labeled Select (UI asset, draft 0.1.0). Plain CSS. Pair it with inline-labeled-select.js, which builds the markup.
+ * Options (data attributes on the <select>): data-variant outline | filled, data-size sm | md, data-width stable | auto | fill.
+ *   stable (default)  the width is reserved for the longest option, so the toolbar does not move when the choice changes
+ *   auto              the width follows the chosen option
+ *   fill              the control fills its container
+ * Colors come from your theme tokens (--surface, --text, --muted, --accent ...) and fall back to light defaults.
+ */
+
+.ui-iselect {
+  --is-bg: var(--surface, #ffffff);
+  --is-bg-hover: var(--surface-2, #f6f9f9);
+  --is-bg-active: var(--surface-3, #ecf2f2);
+  --is-menu-bg: var(--surface, #ffffff);
+  --is-fg: var(--text, #0c1f1e);
+  --is-muted: var(--muted, #4f6462);
+  --is-border: var(--border, #d8e3e2);
+  --is-border-strong: var(--border-strong, #b7c9c7);
+  --is-accent: var(--accent, #0e6b64);
+  --is-focus: var(--focus, #0e6b64);
+  --is-h: 2.25rem;
+
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: middle;
+  color: var(--is-fg);
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+.ui-iselect *, .ui-iselect *::before, .ui-iselect *::after { box-sizing: border-box; }
+.ui-iselect[data-size="sm"] { --is-h: 2rem; font-size: 0.8125rem; }
+.ui-iselect[data-width="fill"] { display: flex; width: 100%; }
+.ui-iselect[data-variant="filled"] { --is-bg: var(--surface-2, #f6f9f9); --is-bg-hover: var(--surface-3, #ecf2f2); }
+
+/* The real <select> stays in the page for forms and validation, but it is not seen or reached with Tab. */
+.ui-iselect__native {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none;
+}
+
+/* ---------- trigger: label, divider, value and chevron in one clickable container ---------- */
+.ui-iselect__trigger {
+  flex: 1 1 auto; display: flex; align-items: center; gap: 0.5rem; min-width: 0; min-height: var(--is-h); padding: 0 0.625rem;
+  font: inherit; color: inherit; text-align: start;
+  background: var(--is-bg); border: 1px solid var(--is-border-strong); border-radius: 0.625rem; cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.ui-iselect[data-variant="filled"] .ui-iselect__trigger { border-color: var(--is-border); }
+.ui-iselect__trigger:hover:not(:disabled) { background: var(--is-bg-hover); }
+.ui-iselect__trigger:focus-visible { border-color: var(--is-accent); outline: 2px solid var(--is-focus); outline-offset: 2px; }
+.ui-iselect__trigger[aria-expanded="true"] { border-color: var(--is-accent); outline: 2px solid var(--is-focus); outline-offset: 2px; }
+.ui-iselect__trigger:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.ui-iselect__label { flex: none; color: var(--is-muted); white-space: nowrap; }
+.ui-iselect__divider { flex: none; align-self: center; width: 1px; height: 1.125em; background: var(--is-border-strong); }
+
+/* The value cell is as wide as the longest option (hidden copies of every option sit on top of each other). */
+.ui-iselect__value { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; font-weight: 600; color: var(--is-fg); }
+.ui-iselect__current { grid-area: 1 / 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-iselect__sizers { grid-area: 1 / 1; display: grid; height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; }
+.ui-iselect__sizers > * { grid-area: 1 / 1; }
+.ui-iselect:not([data-width="stable"]) .ui-iselect__sizers { display: none; }
+
+.ui-iselect__chevron { flex: none; width: 1rem; height: 1rem; margin-inline-start: auto; color: var(--is-fg); transition: transform 0.15s; }
+.ui-iselect__trigger[aria-expanded="true"] .ui-iselect__chevron { transform: rotate(180deg); }
+
+/* ---------- menu: a popover in the top layer, placed by the script ---------- */
+.ui-iselect__list {
+  position: fixed; inset: auto; margin: 0; padding: 0.25rem; z-index: 1000;
+  min-width: 8rem; max-height: 18rem; overflow-y: auto; overscroll-behavior: contain;
+  list-style: none; font: inherit; color: var(--is-fg);
+  background: var(--is-menu-bg); border: 1px solid var(--is-border-strong); border-radius: 0.625rem;
+  box-shadow: var(--shadow-elevated, 0 1px 2px rgba(12, 31, 30, 0.08), 0 8px 24px rgba(12, 31, 30, 0.1));
+}
+.ui-iselect__list[hidden] { display: none; }
+.ui-iselect__option {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--is-h); padding: 0 0.625rem;
+  border-radius: 0.4375rem; cursor: pointer; white-space: nowrap;
+}
+.ui-iselect__option[data-active] { background: var(--is-bg-active); }
+.ui-iselect__option[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ui-iselect__check { flex: none; width: 1rem; height: 1rem; color: var(--is-accent); visibility: hidden; }
+.ui-iselect__option[aria-selected="true"] .ui-iselect__check { visibility: visible; }
+
+/* ---------- documentation hooks: show a state without using the pointer or keyboard ---------- */
+.ui-iselect[data-preview-state="hover"] .ui-iselect__trigger { background: var(--is-bg-hover); }
+.ui-iselect[data-preview-state="focus"] .ui-iselect__trigger { border-color: var(--is-accent); outline: 2px solid var(--is-focus); outline-offset: 2px; }
+.ui-iselect[data-preview-state="expanded"] .ui-iselect__trigger { border-color: var(--is-accent); outline: 2px solid var(--is-focus); outline-offset: 2px; }
+.ui-iselect[data-preview-state="expanded"] .ui-iselect__chevron { transform: rotate(180deg); }
+
+/* ---------- touch, motion, forced colors ---------- */
+@media (pointer: coarse) {
+  .ui-iselect, .ui-iselect[data-size="sm"] { --is-h: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-iselect *, .ui-iselect *::before, .ui-iselect *::after { transition: none !important; }
+}
+@media (forced-colors: active) {
+  .ui-iselect__trigger, .ui-iselect__list { border-color: CanvasText; }
+  .ui-iselect__trigger:focus-visible { outline-color: Highlight; }
+  .ui-iselect__option[data-active] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .ui-iselect__check { color: CanvasText; }
+}

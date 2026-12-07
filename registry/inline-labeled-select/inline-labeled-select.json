@@ -1,0 +1,106 @@
+{
+  "schema_version": "0.1",
+  "id": "inline-labeled-select",
+  "asset_id": null,
+  "registry_candidates": [],
+  "name": "Inline Labeled Select",
+  "kind": "COMPONENT",
+  "category": "form",
+  "summary": "A compact select where the label, a divider, the chosen value and a chevron share one clickable container. Made for toolbars, filters and settings rows.",
+  "tags": ["form", "select", "dropdown", "html", "css", "javascript", "react"],
+  "revision": "0.1.0-draft",
+  "lifecycle": "DRAFT",
+  "frameworks": [
+    { "id": "html", "default": true, "status": "RUNS_IN_GALLERY" },
+    { "id": "react", "default": false, "status": "NOT_RUN" }
+  ],
+  "source_files": [
+    { "path": "registry/inline-labeled-select/inline-labeled-select.css", "media_type": "text/css", "frameworks": ["html", "react"] },
+    { "path": "registry/inline-labeled-select/inline-labeled-select.js", "media_type": "text/javascript", "frameworks": ["html", "react"] },
+    { "path": "registry/inline-labeled-select/react/inline-labeled-select.tsx", "media_type": "text/typescript-jsx", "frameworks": ["react"] }
+  ],
+  "props": [
+    { "name": "variant", "type": "enum", "values": ["outline", "filled"], "default": "outline", "description": "Outline has a plain background. Filled has a tinted one, for use on a toolbar." },
+    { "name": "size", "type": "enum", "values": ["sm", "md"], "default": "md", "description": "Height of the control: 32px (sm) or 36px (md). Both grow to 44px on touch screens." },
+    { "name": "width", "type": "enum", "values": ["stable", "auto", "fill"], "default": "stable", "description": "stable keeps the width of the longest option so nothing next to it moves. auto follows the chosen option. fill fills the container." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Not focusable and not clickable. Set it on the select element." }
+  ],
+  "variants": ["outline", "filled"],
+  "examples": [
+    { "id": "basic", "title": "Basic", "description": "A label and three options. The width stays the same when the choice changes.", "behavior": "Click anywhere on the control, or press Enter, Space or the arrow keys, to open the menu. Choosing an option fires input and change on the select." },
+    { "id": "filled-toolbar", "title": "Filled, in a toolbar", "description": "Two small filled selects side by side.", "behavior": "Each select reserves its own width, so changing one never moves the other." },
+    { "id": "full-width", "title": "Full width", "description": "data-width=\"fill\" makes the control fill its container, with the chevron at the far end.", "behavior": "Use it in settings rows and narrow panels." },
+    { "id": "disabled", "title": "Disabled control and option", "description": "A select that is disabled, and one with an option that cannot be chosen.", "behavior": "A disabled option is skipped by the arrow keys and ignored by clicks. A disabled select cannot be opened." }
+  ],
+  "behavior_api": {
+    "status": "RUNS_IN_GALLERY",
+    "markup": "<select data-inline-select data-label=\"Mode\" name=\"mode\">\n  <option value=\"teach\" selected>Teach</option>\n  <option value=\"practice\">Practice</option>\n</select>",
+    "data_attributes": {
+      "data-inline-select": "Marks a select to be upgraded by initInlineSelects()",
+      "data-label": "The visible label. Without it the control shows only the value, and the select needs an aria-label or a <label>.",
+      "data-variant": "outline | filled (default outline)",
+      "data-size": "sm | md (default md)",
+      "data-width": "stable | auto | fill (default stable)"
+    },
+    "exports": [
+      "initInlineSelects(root?, defaults?) mounts every select[data-inline-select] not mounted yet",
+      "mountInlineSelect(select, options) mounts one and returns { root, trigger, getValue, setValue, open, close, refresh, destroy }. Options: label, variant, size, width, onChange(value, { index, text })"
+    ],
+    "events": [
+      { "type": "input", "when": "The user chose a different option. Fired on the original select and bubbles." },
+      { "type": "change", "when": "Right after input, same target. Not fired by setValue() or by setting select.value from code." }
+    ],
+    "keyboard": [
+      "Closed: ArrowDown, ArrowUp, Enter or Space opens the menu on the chosen option. Home and End open it on the first or last option. Typing a letter opens it and jumps to a match.",
+      "Open: ArrowUp and ArrowDown move, PageUp and PageDown move by ten, Home and End go to the ends. Enter or Space chooses. Alt+ArrowUp chooses. Tab chooses and moves on. Escape closes without choosing.",
+      "Type-ahead: letters typed within 600ms form a prefix; repeating one letter cycles through options that start with it."
+    ],
+    "sync": [
+      "The original select stays in the page, visually hidden and out of the tab order, so name, form, required and form.reset() keep working.",
+      "Changing the select's options or its disabled attribute from code updates the control. Setting select.value from code fires no events: call refresh() afterwards, or dispatch a change event, which also repaints the control.",
+      "Focusing the hidden select (for example by clicking a <label for>) moves focus to the visible control.",
+      "Option groups are flattened. A multiple select is not supported and throws."
+    ]
+  },
+  "dependencies": [
+    { "id": "icons", "kind": "none", "status": "NOT_REQUIRED", "note": "The chevron and check mark are inline SVG inside inline-labeled-select.js." },
+    { "id": "theme-tokens", "kind": "css-custom-properties", "status": "OPTIONAL", "note": "Uses --surface, --surface-2, --surface-3, --text, --muted, --border, --border-strong, --accent and --focus when present, and falls back to light defaults." },
+    { "id": "popover-api", "kind": "browser-feature", "status": "OPTIONAL", "note": "The menu opens in the top layer with the Popover API. Without it the menu is a fixed-position list and can still be clipped by transformed ancestors." }
+  ],
+  "accessibility": {
+    "status": "NOT_RUN",
+    "role": "The container is a native button with role=combobox (the select-only combobox pattern). Its name is the label and its value is the chosen option. The menu is a listbox of options with aria-selected; the highlighted option is exposed with aria-activedescendant while focus stays on the control.",
+    "keyboard": "Open, move, choose, close and type-ahead all work from the keyboard (see behavior_api.keyboard). Focus never leaves the control while the menu is open.",
+    "contrast": "The label uses the muted text color and the value uses the main text color; both are checked at 4.5:1 on the gallery surfaces. The control border is the theme border color and is not claimed to meet 3:1 (WCAG 1.4.11). A check mark, not color alone, shows the chosen option.",
+    "motion": "The chevron turns and the background fades in 150ms. Both stop under prefers-reduced-motion.",
+    "checks_pending": ["screen reader pass (combobox name and value, listbox, option state)", "WCAG 1.4.11 non-text contrast of the control border", "44px targets on a real touch device", "forced-colors check", "zoom to 400% check"]
+  },
+  "usage_constraints": [
+    "Always give the control a name: data-label, an aria-label on the select, or an associated <label>.",
+    "Do not rely on the visible label alone for long option lists; the value cell truncates long text with an ellipsis.",
+    "Use a plain <select> when the list is long or needs search; this control is for short lists.",
+    "After changing select.value from code, call refresh() on the instance."
+  ],
+  "license": {
+    "decision": "PENDING",
+    "source": "original work for this gallery",
+    "redistribution": "DENIED_UNTIL_APPROVED",
+    "note": "Pending license/provenance review. Unknown or pending state blocks distribution."
+  },
+  "requirements": [
+    { "id": "UIG-R008", "title": "Asset detail", "acceptance": "Preview, source, docs, license, dependencies, version and known limitations available.", "status": "NOT_RUN" },
+    { "id": "UIG-R012", "title": "Property playground", "acceptance": "Typed controls update approved parameters, not arbitrary host HTML.", "status": "NOT_RUN" },
+    { "id": "UIG-R015", "title": "Copy snippet", "acceptance": "Clipboard action copies exact selected source; failure explicit.", "status": "NOT_RUN" },
+    { "id": "UIG-R030", "title": "Provenance", "acceptance": "Every asset records author/source, license evidence, notices, redistribution/modification permissions and revision.", "status": "NOT_RUN" },
+    { "id": "UIG-R031", "title": "License gate", "acceptance": "Unknown or incompatible licenses block public distribution; no automatic inference.", "status": "NOT_RUN" },
+    { "id": "UIG-R043", "title": "Accessibility", "acceptance": "Target WCAG 2.2 AA applicable criteria; keyboard, labels, focus and contrast with manual checks.", "status": "NOT_RUN" },
+    { "id": "UIG-R044", "title": "Motion", "acceptance": "prefers-reduced-motion and user motion override; no mandatory nonessential animation.", "status": "NOT_RUN" },
+    { "id": "UIG-R045", "title": "Responsive layout", "acceptance": "320/768/1440 CSS px baseline; no unintended horizontal overflow.", "status": "NOT_RUN" }
+  ],
+  "agent": {
+    "access": "read-only",
+    "index": "registry/index.json",
+    "mcp_server": "NOT_IMPLEMENTED",
+    "note": "Agents can fetch this file and the files listed in source_files over HTTP. Nothing here executes asset code."
+  }
+}

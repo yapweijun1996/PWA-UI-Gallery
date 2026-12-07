@@ -19,7 +19,7 @@
     { "id": "mobile", "label": "Mobile Components", "icon": "phone", "planned": 30 },
     { "id": "animation", "label": "Animation & Interaction", "icon": "sparkles", "planned": 30 }
   ],
-  "tags": ["react", "tailwind", "radix", "pwa", "accessibility", "ai-agent", "erp", "ecommerce", "data-display", "layout", "html", "css", "basic", "action", "form", "theme", "color", "javascript"],
+  "tags": ["react", "tailwind", "radix", "pwa", "accessibility", "ai-agent", "erp", "ecommerce", "data-display", "layout", "html", "css", "basic", "action", "form", "theme", "color", "javascript", "select", "dropdown"],
   "components": [
     {
       "id": "button",
@@ -50,6 +50,16 @@
       "tags": ["form", "theme", "color", "html", "css", "javascript", "react"],
       "lifecycle": "DRAFT",
       "href": "registry/accent-picker/accent-picker.json"
+    },
+    {
+      "id": "inline-labeled-select",
+      "name": "Inline Labeled Select",
+      "category": "form",
+      "kind": "COMPONENT",
+      "summary": "A compact select where the label, a divider, the chosen value and a chevron share one clickable container. Made for toolbars, filters and settings rows.",
+      "tags": ["form", "select", "dropdown", "html", "css", "javascript", "react"],
+      "lifecycle": "DRAFT",
+      "href": "registry/inline-labeled-select/inline-labeled-select.json"
     }
   ]
 }

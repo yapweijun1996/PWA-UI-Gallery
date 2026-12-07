@@ -14,6 +14,7 @@ This is an early draft. Be careful with the numbers on screen.
 | Card | `#/components/data-display/card` | runs in the gallery | NOT_RUN | NOT_RUN | PENDING |
 | Button | `#/components/basic/button` | runs in the gallery | NOT_RUN | NOT_RUN | PENDING |
 | Accent Color Picker | `#/components/form/accent-picker` | runs in the gallery | NOT_RUN | NOT_RUN | PENDING |
+| Inline Labeled Select | `#/components/form/inline-labeled-select` | runs in the gallery | NOT_RUN | NOT_RUN | PENDING |
 
 - The top bar and sidebar list only what exists: the published components, the categories and tags those
   components use, and the pages that work. `registry/index.json` still records the planned categories (the
