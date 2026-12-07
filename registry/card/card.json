@@ -1,0 +1,73 @@
+{
+  "schema_version": "0.1",
+  "id": "card",
+  "asset_id": null,
+  "registry_candidates": ["UIG-A139", "UIG-A140"],
+  "name": "Card",
+  "kind": "COMPONENT",
+  "category": "data-display",
+  "summary": "A versatile container for grouping related content, actions, and media.",
+  "tags": ["data-display", "layout", "html", "css", "react", "pwa"],
+  "revision": "0.1.0-draft",
+  "lifecycle": "DRAFT",
+  "frameworks": [
+    { "id": "html", "default": true, "status": "RUNS_IN_GALLERY" },
+    { "id": "react", "default": false, "status": "NOT_RUN" }
+  ],
+  "source_files": [
+    { "path": "registry/card/card.css", "media_type": "text/css", "frameworks": ["html", "react"] },
+    { "path": "registry/card/react/card.tsx", "media_type": "text/typescript-jsx", "frameworks": ["react"] }
+  ],
+  "props": [
+    { "name": "variant", "type": "enum", "values": ["default", "outline", "ghost", "muted", "accent", "success", "warning", "danger"], "default": "default", "description": "Card style variant." },
+    { "name": "size", "type": "enum", "values": ["sm", "md", "lg"], "default": "md", "description": "Card size (sm | md | lg)." },
+    { "name": "elevated", "type": "boolean", "default": true, "description": "Show shadow elevation." },
+    { "name": "bordered", "type": "boolean", "default": false, "description": "Show a stronger border." },
+    { "name": "radius", "type": "enum", "values": ["none", "sm", "md", "lg", "full"], "default": "lg", "description": "Border radius (none | sm | md | lg | full)." }
+  ],
+  "variants": ["default", "outline", "ghost", "muted", "accent", "success", "warning", "danger"],
+  "examples": [
+    { "id": "media-card", "title": "Media card", "description": "Image on top with a title, description and two actions." },
+    { "id": "metric-card", "title": "Metric card", "description": "A headline number, a trend badge and a sparkline. Values are demo data." },
+    { "id": "pricing-card", "title": "Pricing card", "description": "Featured plan with a badge and checklist. Prices are demo content; no checkout exists." },
+    { "id": "feature-card", "title": "Feature card", "description": "Icon, title and one sentence." }
+  ],
+  "dependencies": [
+    { "id": "button", "kind": "asset", "status": "UNPUBLISHED", "note": "Examples use .btn classes from the gallery stylesheet until the Button asset exists." },
+    { "id": "icons", "kind": "sprite", "status": "GALLERY_ONLY", "note": "Examples reference the gallery SVG sprite (#i-*)." }
+  ],
+  "accessibility": {
+    "status": "NOT_RUN",
+    "role": "article (generic grouping). Put a real heading inside; do not make the whole card a link unless it is one.",
+    "keyboard": "The card itself is not focusable. Interactive children (buttons, links) keep native keyboard behaviour.",
+    "contrast": "Colours come from tokens that were checked against WCAG AA 4.5:1 for text; component-level evidence is not recorded yet.",
+    "motion": "No animation.",
+    "checks_pending": ["screen reader pass", "320 / 768 / 1440 px overflow check", "forced-colors check"]
+  },
+  "usage_constraints": [
+    "Do not put credentials, real payment forms or live endpoints in a card example.",
+    "Media shown in the gallery is a CSS placeholder; supply your own image with alt text."
+  ],
+  "license": {
+    "decision": "PENDING",
+    "source": "original work for this gallery",
+    "redistribution": "DENIED_UNTIL_APPROVED",
+    "note": "Pending license/provenance review. Unknown or pending state blocks distribution."
+  },
+  "requirements": [
+    { "id": "UIG-R002", "title": "Gallery cards", "acceptance": "Each card exposes title, kind, thumbnail, status and accessible open action.", "status": "NOT_RUN" },
+    { "id": "UIG-R008", "title": "Asset detail", "acceptance": "Preview, source, docs, license, dependencies, version and known limitations available.", "status": "NOT_RUN" },
+    { "id": "UIG-R012", "title": "Property playground", "acceptance": "Typed controls update approved parameters, not arbitrary host HTML.", "status": "NOT_RUN" },
+    { "id": "UIG-R015", "title": "Copy snippet", "acceptance": "Clipboard action copies exact selected source; failure explicit.", "status": "NOT_RUN" },
+    { "id": "UIG-R030", "title": "Provenance", "acceptance": "Every asset records author/source, license evidence, notices, redistribution/modification permissions and revision.", "status": "NOT_RUN" },
+    { "id": "UIG-R031", "title": "License gate", "acceptance": "Unknown or incompatible licenses block public distribution; no automatic inference.", "status": "NOT_RUN" },
+    { "id": "UIG-R043", "title": "Accessibility", "acceptance": "Target WCAG 2.2 AA applicable criteria; keyboard, labels, focus and contrast with manual checks.", "status": "NOT_RUN" },
+    { "id": "UIG-R045", "title": "Responsive layout", "acceptance": "320/768/1440 CSS px baseline; no unintended horizontal overflow.", "status": "NOT_RUN" }
+  ],
+  "agent": {
+    "access": "read-only",
+    "index": "registry/index.json",
+    "mcp_server": "NOT_IMPLEMENTED",
+    "note": "Agents can fetch this file and the files listed in source_files over HTTP. Nothing here executes asset code."
+  }
+}

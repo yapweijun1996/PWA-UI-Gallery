@@ -1,0 +1,35 @@
+{
+  "schema_version": "0.1",
+  "status": "DRAFT",
+  "note": "Machine-readable registry index. Counts under categories are PLANNED assets (design only); only entries in components[] exist.",
+  "total_planned": 500,
+  "categories": [
+    { "id": "basic", "label": "Basic Components", "icon": "box", "planned": 50 },
+    { "id": "form", "label": "Form Components", "icon": "pen", "planned": 40 },
+    { "id": "navigation", "label": "Navigation", "icon": "list", "planned": 30 },
+    { "id": "data-display", "label": "Data Display", "icon": "dashboard", "planned": 40 },
+    { "id": "data-tables", "label": "Data Tables", "icon": "table", "planned": 30 },
+    { "id": "feedback", "label": "Feedback & Loading", "icon": "loader", "planned": 30 },
+    { "id": "charts", "label": "Charts & Analytics", "icon": "bar-chart", "planned": 40 },
+    { "id": "erp", "label": "ERP Components", "icon": "briefcase", "planned": 40 },
+    { "id": "ecommerce", "label": "E-commerce", "icon": "cart", "planned": 40 },
+    { "id": "ai-chat", "label": "AI Chat & Agents", "icon": "message", "planned": 30 },
+    { "id": "auth", "label": "Authentication", "icon": "lock", "planned": 20 },
+    { "id": "page-layouts", "label": "Page Layouts", "icon": "panel-top", "planned": 40 },
+    { "id": "mobile", "label": "Mobile Components", "icon": "phone", "planned": 30 },
+    { "id": "animation", "label": "Animation & Interaction", "icon": "sparkles", "planned": 30 }
+  ],
+  "tags": ["react", "tailwind", "radix", "pwa", "accessibility", "ai-agent", "erp", "ecommerce", "data-display", "layout", "html", "css"],
+  "components": [
+    {
+      "id": "card",
+      "name": "Card",
+      "category": "data-display",
+      "kind": "COMPONENT",
+      "summary": "A versatile container for grouping related content, actions, and media.",
+      "tags": ["data-display", "layout", "html", "css", "react", "pwa"],
+      "lifecycle": "DRAFT",
+      "href": "registry/card/card.json"
+    }
+  ]
+}

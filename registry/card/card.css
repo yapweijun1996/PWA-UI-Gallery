@@ -1,0 +1,153 @@
+/*
+ * Card (UI asset, draft 0.1.0). Plain CSS, no framework, no JS needed.
+ * Configure with data attributes: data-variant, data-size, data-elevated,
+ * data-bordered, data-radius. Theme values come from CSS custom properties
+ * (--surface-2, --text, --muted, --hairline, --border-strong, --primary ...)
+ * and fall back to light defaults when the host page does not define them.
+ */
+.ui-card {
+  --card-pad: 1rem;
+  --card-gap: 0.75rem;
+  --card-radius: 0.75rem;
+  --card-bg: var(--surface-2, #f6f9f9);
+  --card-fg: var(--text, #0c1f1e);
+  --card-muted: var(--muted, #4f6462);
+  --card-border: var(--hairline, rgba(0, 0, 0, 0.08));
+  --card-accent: var(--primary, #0d9488);
+  --card-shadow: none;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+  min-width: 0;
+  padding: var(--card-pad);
+  overflow: hidden;
+  color: var(--card-fg);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+
+/* ---- size ---- */
+.ui-card[data-size="sm"] { --card-pad: 0.75rem; --card-gap: 0.5rem; }
+.ui-card[data-size="lg"] { --card-pad: 1.5rem; --card-gap: 1rem; }
+
+/* ---- radius ---- */
+.ui-card[data-radius="none"] { --card-radius: 0; }
+.ui-card[data-radius="sm"]   { --card-radius: 0.375rem; }
+.ui-card[data-radius="md"]   { --card-radius: 0.5rem; }
+.ui-card[data-radius="lg"]   { --card-radius: 0.75rem; }
+.ui-card[data-radius="full"] { --card-radius: 1.75rem; }
+
+/* ---- elevation + border ---- */
+.ui-card[data-elevated="true"] {
+  --card-shadow: var(--shadow-elevated, 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.12));
+}
+.ui-card[data-bordered="true"] {
+  --card-border: var(--border-strong, #b7c9c7);
+}
+
+/* ---- variants ---- */
+.ui-card[data-variant="outline"] { --card-bg: transparent; --card-border: var(--border-strong, #b7c9c7); }
+.ui-card[data-variant="ghost"]   { --card-bg: transparent; --card-border: transparent; --card-shadow: none; }
+.ui-card[data-variant="muted"]   { --card-bg: var(--surface-3, #ecf2f2); }
+.ui-card[data-variant="accent"],
+.ui-card[data-variant="success"],
+.ui-card[data-variant="warning"],
+.ui-card[data-variant="danger"] {
+  --card-tone: var(--card-accent);
+  --card-border: var(--card-tone);
+  --card-bg: color-mix(in srgb, var(--card-tone) 9%, var(--surface-2, #f6f9f9));
+}
+.ui-card[data-variant="success"] { --card-tone: var(--success, #047857); }
+.ui-card[data-variant="warning"] { --card-tone: var(--warning, #b45309); }
+.ui-card[data-variant="danger"]  { --card-tone: var(--danger, #b91c1c); }
+
+/* ---- parts ---- */
+.ui-card__header { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.ui-card__header--row { flex-direction: row; align-items: center; gap: 0.75rem; }
+.ui-card__title { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.3; }
+.ui-card__description { margin: 0; font-size: 0.8125rem; line-height: 1.45; color: var(--card-muted); }
+.ui-card__content { display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.875rem; }
+.ui-card__footer { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; }
+
+.ui-card__icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--accent, #0f766e);
+  background: color-mix(in srgb, var(--card-accent) 14%, transparent);
+  border-radius: 0.5rem;
+}
+.ui-card__icon svg { width: 1.25rem; height: 1.25rem; }
+
+.ui-card__badge {
+  position: absolute;
+  top: 0;
+  right: 0.75rem;
+  padding: 0.125rem 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--on-primary, #04110f);
+  background: var(--card-accent);
+  border-radius: 0 0 0.5rem 0.5rem;
+}
+
+.ui-card__list { display: grid; gap: 0.375rem; margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; }
+.ui-card__list li { display: flex; align-items: center; gap: 0.5rem; }
+.ui-card__list svg { flex: none; width: 0.875rem; height: 0.875rem; color: var(--accent, #0f766e); }
+
+.ui-card__price { margin: 0; font-size: 0.8125rem; color: var(--card-muted); }
+.ui-card__price strong { font-size: 1.5rem; font-weight: 700; color: var(--card-fg); }
+
+/* Media placeholder. Replace with your own <img> in real use. */
+.ui-card__media {
+  position: relative;
+  flex: none;
+  margin: calc(var(--card-pad) * -1) calc(var(--card-pad) * -1) 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: linear-gradient(#1c4a52, #3a8a8c 72%, #8fcfc9);
+}
+.ui-card__media::before,
+.ui-card__media::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+}
+.ui-card__media::before {
+  left: -6%;
+  width: 70%;
+  height: 72%;
+  background: #14393f;
+  clip-path: polygon(0 100%, 46% 0, 100% 100%);
+}
+.ui-card__media::after {
+  right: -6%;
+  width: 76%;
+  height: 58%;
+  background: #0d2a30;
+  clip-path: polygon(0 100%, 54% 0, 100% 100%);
+}
+
+/* Metric helpers */
+.ui-card__metric { margin: 0; font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
+.ui-card__trend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: var(--card-muted); }
+.ui-card__trend b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.0625rem 0.375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--success, #047857);
+  background: color-mix(in srgb, var(--success, #047857) 14%, transparent);
+  border-radius: 999px;
+}
+.ui-card__spark { display: block; width: 100%; height: auto; margin-top: auto; }
+.ui-card__spark .area { fill: color-mix(in srgb, var(--card-accent) 20%, transparent); }
+.ui-card__spark .line { fill: none; stroke: var(--card-accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }

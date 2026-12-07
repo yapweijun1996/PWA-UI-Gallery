@@ -1,0 +1,13 @@
+{
+  "name": "PWA UI Gallery",
+  "short_name": "UI Gallery",
+  "description": "Browse, preview, search and reuse UI components for Web, PWA and AI agents.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071012",
+  "theme_color": "#071012",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
