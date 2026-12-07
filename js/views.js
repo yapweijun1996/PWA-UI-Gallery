@@ -401,6 +401,7 @@ function wirePreview(panel, { comp, mod, props }) {
 
   /* Clicks inside the preview are demo-only. The component module decides what they do. */
   grid.addEventListener("click", (e) => mod.onPreviewClick?.(e));
+  mod.hydrate?.(grid, props); // optional: components whose markup needs JavaScript to come alive
 
   /* ---- interactive demo ---- */
   const demoBody = $("#demoBody", panel);
@@ -446,7 +447,7 @@ function wirePreview(panel, { comp, mod, props }) {
       body.setAttribute("aria-labelledby", `ftab-${id}`);
       showFile(Number(id));
     });
-    note.textContent = state.framework === "react" ? "React adapter status: NOT_RUN (no React toolchain here yet). HTML + CSS runs in this gallery." : "HTML + CSS is what this page renders. Icons use the gallery sprite.";
+    note.textContent = state.framework === "react" ? "React adapter status: NOT_RUN (no React toolchain here yet). HTML + CSS runs in this gallery." : mod.notes.htmlCode ?? "HTML + CSS is what this page renders. Icons use the gallery sprite.";
     body.setAttribute("aria-labelledby", `ftab-${state.file}`);
     await showFile(state.file);
   };
@@ -508,12 +509,14 @@ function wirePreview(panel, { comp, mod, props }) {
     if (propsTab === "theme" && propsBody.isConnected) renderPropsBody();
     const radio = $(`input[name="theme"][value="${getThemePref()}"]`, panel);
     if (radio) radio.checked = true; // the top bar menu can change the theme too
-    $("#brandSelect", panel).value = getBrand();
+    const brand = $("#brandSelect", panel);
+    if (brand) brand.value = getBrand(); // the Preview tab is not on screen while another tab is open
   };
   document.addEventListener("themechange", themeHandler);
 
   const applyProps = () => {
     grid.innerHTML = mod.previewHTML(props);
+    mod.hydrate?.(grid, props);
     if (mod.demo?.reactsToProps) renderDemo();
     refreshUsage();
   };
@@ -557,6 +560,7 @@ function variantsPanel(panel, { comp, mod, props }) {
         )
         .join("")}
     </ul>`;
+  mod.hydrate?.(panel, props);
   $$("[data-use]", panel).forEach((b) =>
     b.addEventListener("click", () => {
       props.variant = b.dataset.use;
@@ -589,6 +593,7 @@ function examplesPanel(panel, { comp, mod, props }) {
         })
         .join("")}
     </div>`;
+  mod.hydrate?.(panel, props);
   $$("[data-copy]", panel).forEach((b) => b.addEventListener("click", () => copyText(mod.examples[b.dataset.copy](props), "Example code copied")));
   // Listen on an element that is rebuilt with the panel, so listeners never pile up across tab visits.
   $(".example-list", panel).addEventListener("click", (e) => {

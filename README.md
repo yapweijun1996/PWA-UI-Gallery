@@ -13,6 +13,7 @@ This is an early draft. Be careful with the numbers on screen.
 |---|---|---|---|---|---|
 | Card | `#/components/data-display/card` | runs in the gallery | NOT_RUN | NOT_RUN | PENDING |
 | Button | `#/components/basic/button` | runs in the gallery | NOT_RUN | NOT_RUN | PENDING |
+| Accent Color Picker | `#/components/form/accent-picker` | runs in the gallery | NOT_RUN | NOT_RUN | PENDING |
 
 - The top bar and sidebar list only what exists: the published components, the categories and tags those
   components use, and the pages that work. `registry/index.json` still records the planned categories (the
@@ -66,15 +67,18 @@ redistribute yet. Nothing in the registry executes component code.
 ## Add a component
 
 1. Create `registry/<id>/<id>.css`, `registry/<id>/<id>.json` and, if you have one, `registry/<id>/react/<id>.tsx`.
-   In the JSON, give every prop a `default`; the gallery reads defaults from there.
+   If the component needs JavaScript, put it in `registry/<id>/<id>.js` as an ES module that does nothing at import
+   time. In the JSON, give every prop a `default`; the gallery reads defaults from there.
 2. Add an entry to `components` in `registry/index.json` (same `id`, `category`, `href`). The sidebar categories,
    their counts and the tag list are built from the published components, so nothing else needs editing.
    `category` must match an id in `categories`, which also supplies the label and icon.
 3. Create `js/components/<id>.js` with a default export that has:
    `id`, `previewClass`, `previewHTML(props)`, `variantHTML(props, variant)`, `examples` (one function per example
    id in the JSON), `files(framework, props)`, `notes` (with `variantsLead`, `responsive` and `a11y` text), and
-   optionally `demo`, `onPreviewClick(event)` and `exampleLayout`. `js/components/card.js` and `button.js` are
-   working examples.
+   optionally `demo`, `onPreviewClick(event)`, `exampleLayout` and `hydrate(root, props)`. The gallery calls
+   `hydrate` after it puts the preview, variants or examples on the page, so a component whose markup needs
+   JavaScript can start itself there. `js/components/card.js` and `button.js` are working examples; `accent-picker.js`
+   shows `hydrate`.
 4. Add `<link rel="stylesheet" href="registry/<id>/<id>.css">` to `index.html`.
 5. Add the new files to the `SHELL` list in `sw.js` and bump `VERSION`, so offline use and updates keep working.
 
@@ -87,7 +91,7 @@ Every push to `main` runs `.github/workflows/pages.yml`: it checks the JavaScrip
 files to GitHub Pages. The same check locally:
 
 ```
-for f in js/*.js js/components/*.js sw.js; do node --input-type=module --check < "$f" || exit 1; done
+for f in js/*.js js/components/*.js registry/*/*.js sw.js; do node --input-type=module --check < "$f" || exit 1; done
 ```
 
 Do not use `node --check file.js` here: it does not report syntax errors in ES module files.

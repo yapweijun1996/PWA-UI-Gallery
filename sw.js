@@ -1,6 +1,6 @@
 // Service worker: precache the app shell, network-first for everything else.
 // A new version waits until the user chooses to reload (no forced activation).
-const VERSION = "0.4.0";
+const VERSION = "0.5.0";
 const CACHE = `uig-shell-${VERSION}`;
 const SHELL = [
   "./",
@@ -23,6 +23,7 @@ const SHELL = [
   "js/components/overlay-demo.js",
   "js/components/card.js",
   "js/components/button.js",
+  "js/components/accent-picker.js",
   "js/views.js",
   "registry/index.json",
   "registry/card/card.json",
@@ -31,6 +32,10 @@ const SHELL = [
   "registry/button/button.json",
   "registry/button/button.css",
   "registry/button/react/button.tsx",
+  "registry/accent-picker/accent-picker.json",
+  "registry/accent-picker/accent-picker.css",
+  "registry/accent-picker/accent-picker.js",
+  "registry/accent-picker/react/accent-picker.tsx",
 ];
 
 self.addEventListener("install", (event) => {

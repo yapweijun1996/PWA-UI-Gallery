@@ -1,0 +1,107 @@
+{
+  "schema_version": "0.1",
+  "id": "accent-picker",
+  "asset_id": null,
+  "registry_candidates": [],
+  "name": "Accent Color Picker",
+  "kind": "COMPONENT",
+  "category": "form",
+  "summary": "Pick a theme accent color from presets or a custom color, and get button text and accent text colors that already pass contrast.",
+  "tags": ["form", "theme", "color", "html", "css", "javascript", "react"],
+  "revision": "0.1.0-draft",
+  "lifecycle": "DRAFT",
+  "frameworks": [
+    { "id": "html", "default": true, "status": "RUNS_IN_GALLERY" },
+    { "id": "react", "default": false, "status": "NOT_RUN" }
+  ],
+  "source_files": [
+    { "path": "registry/accent-picker/accent-picker.css", "media_type": "text/css", "frameworks": ["html", "react"] },
+    { "path": "registry/accent-picker/accent-picker.js", "media_type": "text/javascript", "frameworks": ["html", "react"] },
+    { "path": "registry/accent-picker/react/accent-picker.tsx", "media_type": "text/typescript-jsx", "frameworks": ["react"] }
+  ],
+  "props": [
+    { "name": "variant", "type": "enum", "values": ["grid", "palette", "advanced"], "default": "grid", "description": "Layout: compact grid, horizontal palette, or the advanced picker (color area, hue, HEX / RGB / HSL)." },
+    { "name": "popover", "type": "boolean", "default": false, "description": "Show a trigger button and a floating panel instead of the panel inline." },
+    { "name": "contrast", "type": "boolean", "default": true, "description": "Show the contrast readout for the current color." }
+  ],
+  "variants": ["grid", "palette", "advanced"],
+  "examples": [
+    { "id": "compact-grid", "title": "Compact grid", "description": "Twelve preset colors in a 6 by 2 grid.", "behavior": "Choose a color, then press Apply. Reset goes back to data-default. The gallery listens for accent-apply." },
+    { "id": "horizontal-palette", "title": "Horizontal palette", "description": "The same presets as a row of round swatches.", "behavior": "Same as the grid. The row wraps onto more lines when the width runs out." },
+    { "id": "advanced", "title": "Advanced picker", "description": "Color area, hue slider, HEX / RGB / HSL fields, and a presets row where you can save your own colors.", "behavior": "Drag or use the arrow keys in the color area, or type a value. The plus button saves the current color for this picker only; nothing is stored." },
+    { "id": "popover", "title": "Popover", "description": "A trigger button that opens the panel. Apply or Escape closes it and focus returns to the trigger.", "behavior": "Set data-popover=\"true\". The panel is a non-modal dialog; clicking outside closes it." }
+  ],
+  "behavior_api": {
+    "status": "RUNS_IN_GALLERY",
+    "markup": "<div data-accent-picker data-variant=\"grid\" data-value=\"#0d9488\"></div>",
+    "data_attributes": {
+      "data-variant": "grid | palette | advanced (default grid)",
+      "data-value": "Starting color, 3 or 6 digit hex (default #0d9488)",
+      "data-default": "Color that Reset goes back to (default #0d9488)",
+      "data-popover": "\"true\" for a trigger and floating panel",
+      "data-contrast": "\"false\" hides the contrast readout",
+      "data-title": "Panel heading (default \"Theme accent\")"
+    },
+    "exports": [
+      "initAccentPickers(root?, defaults?) mounts every [data-accent-picker] not mounted yet",
+      "mountAccentPicker(host, options) mounts one and returns { getValue, getApplied, setValue, apply, reset, open, close, destroy }. Options: variant, value, defaultValue, popover, contrast, title, theme, surfaces, saved, onChange, onApply",
+      "deriveAccentTokens(hex, { theme, surfaces? }) returns { primary, onPrimary, accent, hoverShade, ratios, adjusted }",
+      "applyAccent(element, tokens) sets the CSS custom properties on an element; accentCss(tokens, selector?) returns them as a CSS rule",
+      "pageTheme() returns \"dark\" or \"light\" from data-theme on <html>, or the OS setting when that is absent",
+      "parseHex, hexToRgb, rgbToHex, rgbToHsl, hslToRgb, rgbToHsv, hsvToRgb, contrast, luminance, mix, nameOf, PRESETS"
+    ],
+    "events": [
+      { "type": "accent-change", "when": "The draft color changed (a click, key, drag, typed value or Reset). Nothing is applied yet." },
+      { "type": "accent-apply", "when": "Apply was pressed. Both events bubble from the host and carry detail." }
+    ],
+    "event_detail": "{ hex, name, tokens: { primary, onPrimary, accent, hoverShade }, contrast: { onPrimary, accent }, adjusted, theme }",
+    "token_rules": [
+      "primary is the picked color, used as a fill.",
+      "onPrimary is dark brand text (#04110f), white, or black, whichever reaches 4.5:1 on the fill.",
+      "accent is the same hue as text. Its lightness moves until it reaches 4.8:1 on the page surfaces and on its own 14% tint of primary: darker on light surfaces, lighter on dark ones (judged from the surface colors), and the other way if that direction runs out. If nothing reaches 4.5:1 for the surfaces you gave, the best value is returned and contrast.accent reports it.",
+      "hoverShade is white, or black when onPrimary is white, so hover never moves toward the text color.",
+      "The theme comes from the theme option, else data-theme on <html> (dark or light), else the OS color scheme. The picker updates its readout when either changes; call deriveAccentTokens again yourself when the theme changes.",
+      "The page backgrounds the accent text is checked against default to the gallery palette. Pass the surfaces option (hex colors) when your page uses other backgrounds."
+    ]
+  },
+  "dependencies": [
+    { "id": "icons", "kind": "none", "status": "NOT_REQUIRED", "note": "Icons are inline SVG inside accent-picker.js. No sprite or icon library is needed." },
+    { "id": "theme-tokens", "kind": "css-custom-properties", "status": "OPTIONAL", "note": "Uses --surface, --text, --primary and similar when present, and falls back to light defaults." }
+  ],
+  "accessibility": {
+    "status": "NOT_RUN",
+    "role": "Each swatch group is a radio group of native buttons. The color area is a 2D slider, the hue is a native range input, and HEX / RGB / HSL is a tab list. The popover is a non-modal dialog.",
+    "keyboard": "Arrow keys, Home and End move through swatches. In the color area, arrows change saturation and brightness (Shift for steps of 10). Tab reaches every control; Escape closes the popover and focus returns to the trigger. Typing in the HEX, RGB or HSL fields sets the color without the pointer.",
+    "contrast": "Selection is shown by a check mark and a ring, not by color alone. The readout states the ratios and whether they meet 4.5:1. The picker's own colors come from the theme tokens.",
+    "motion": "No animation. The only transition is a short hover background change, which stops under prefers-reduced-motion.",
+    "checks_pending": ["screen reader pass (radio group, 2D slider, tabs, dialog)", "44px targets on coarse pointers (manual)", "forced-colors check", "zoom to 400% check"]
+  },
+  "usage_constraints": [
+    "The picker only reports a color. Your code decides what to change when accent-apply fires.",
+    "Re-derive the tokens when the page theme changes: the accent text color differs between light and dark.",
+    "Do not use a picked color for text without the derived accent token; many presets fail 4.5:1 on a plain background.",
+    "Saved colors live in the picker instance only. Persist them yourself if you need to."
+  ],
+  "license": {
+    "decision": "PENDING",
+    "source": "original work for this gallery",
+    "redistribution": "DENIED_UNTIL_APPROVED",
+    "note": "Pending license/provenance review. Unknown or pending state blocks distribution."
+  },
+  "requirements": [
+    { "id": "UIG-R008", "title": "Asset detail", "acceptance": "Preview, source, docs, license, dependencies, version and known limitations available.", "status": "NOT_RUN" },
+    { "id": "UIG-R012", "title": "Property playground", "acceptance": "Typed controls update approved parameters, not arbitrary host HTML.", "status": "NOT_RUN" },
+    { "id": "UIG-R015", "title": "Copy snippet", "acceptance": "Clipboard action copies exact selected source; failure explicit.", "status": "NOT_RUN" },
+    { "id": "UIG-R030", "title": "Provenance", "acceptance": "Every asset records author/source, license evidence, notices, redistribution/modification permissions and revision.", "status": "NOT_RUN" },
+    { "id": "UIG-R031", "title": "License gate", "acceptance": "Unknown or incompatible licenses block public distribution; no automatic inference.", "status": "NOT_RUN" },
+    { "id": "UIG-R043", "title": "Accessibility", "acceptance": "Target WCAG 2.2 AA applicable criteria; keyboard, labels, focus and contrast with manual checks.", "status": "NOT_RUN" },
+    { "id": "UIG-R044", "title": "Motion", "acceptance": "prefers-reduced-motion and user motion override; no mandatory nonessential animation.", "status": "NOT_RUN" },
+    { "id": "UIG-R045", "title": "Responsive layout", "acceptance": "320/768/1440 CSS px baseline; no unintended horizontal overflow.", "status": "NOT_RUN" }
+  ],
+  "agent": {
+    "access": "read-only",
+    "index": "registry/index.json",
+    "mcp_server": "NOT_IMPLEMENTED",
+    "note": "Agents can fetch this file and the files listed in source_files over HTTP. Nothing here executes asset code."
+  }
+}

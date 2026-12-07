@@ -19,7 +19,7 @@
     { "id": "mobile", "label": "Mobile Components", "icon": "phone", "planned": 30 },
     { "id": "animation", "label": "Animation & Interaction", "icon": "sparkles", "planned": 30 }
   ],
-  "tags": ["react", "tailwind", "radix", "pwa", "accessibility", "ai-agent", "erp", "ecommerce", "data-display", "layout", "html", "css", "basic", "action"],
+  "tags": ["react", "tailwind", "radix", "pwa", "accessibility", "ai-agent", "erp", "ecommerce", "data-display", "layout", "html", "css", "basic", "action", "form", "theme", "color", "javascript"],
   "components": [
     {
       "id": "button",
@@ -40,6 +40,16 @@
       "tags": ["data-display", "layout", "html", "css", "react", "pwa"],
       "lifecycle": "DRAFT",
       "href": "registry/card/card.json"
+    },
+    {
+      "id": "accent-picker",
+      "name": "Accent Color Picker",
+      "category": "form",
+      "kind": "COMPONENT",
+      "summary": "Pick a theme accent color from presets or a custom color, and get button text and accent text colors that already pass contrast.",
+      "tags": ["form", "theme", "color", "html", "css", "javascript", "react"],
+      "lifecycle": "DRAFT",
+      "href": "registry/accent-picker/accent-picker.json"
     }
   ]
 }
