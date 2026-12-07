@@ -33,7 +33,7 @@
     { "id": "feature-card", "title": "Feature card", "description": "Icon, title and one sentence." }
   ],
   "dependencies": [
-    { "id": "button", "kind": "asset", "status": "UNPUBLISHED", "note": "Examples use .btn classes from the gallery stylesheet until the Button asset exists." },
+    { "id": "button", "kind": "asset", "status": "NOT_ADOPTED", "note": "A Button asset now exists (registry/button). Card examples still use the gallery's own .btn classes; switching them to .ui-btn is not done." },
     { "id": "icons", "kind": "sprite", "status": "GALLERY_ONLY", "note": "Examples reference the gallery SVG sprite (#i-*)." }
   ],
   "accessibility": {

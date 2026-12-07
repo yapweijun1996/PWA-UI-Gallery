@@ -89,11 +89,13 @@
 
 :root[data-theme="light"][data-brand="teal"]    { --primary: #0d9488; --on-primary: #04110f; --accent: #0f766e; }
 :root[data-theme="light"][data-brand="emerald"] { --primary: #059669; --on-primary: #04110f; --accent: #047857; }
-:root[data-theme="light"][data-brand="blue"]    { --primary: #2563eb; --on-primary: #ffffff; --accent: #1d4ed8; }
+:root[data-theme="light"][data-brand="blue"]    { --primary: #2563eb; --on-primary: #ffffff; --accent: #1d4ed8; --hover-shade: #000; }
 :root[data-theme="light"][data-brand="amber"]   { --primary: #d97706; --on-primary: #04110f; --accent: #b45309; }
 
 :root {
-  --primary-hover: color-mix(in srgb, var(--primary), var(--text) 14%);
+  /* Hover moves the primary color away from --on-primary, so text contrast never drops (checked per brand). */
+  --hover-shade: #fff;
+  --primary-hover: color-mix(in srgb, var(--primary), var(--hover-shade) 14%);
   --primary-tint: color-mix(in srgb, var(--primary) 14%, transparent);
   --primary-line: color-mix(in srgb, var(--primary) 55%, transparent);
   --focus: var(--accent);

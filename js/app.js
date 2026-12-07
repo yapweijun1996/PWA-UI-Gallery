@@ -2,6 +2,7 @@
 import { applyTheme } from "./theme.js";
 import { toast, initPopover, esc, icon } from "./ui.js";
 import { loadIndex, loadComponent } from "./registry.js";
+import { loadModule } from "./components/index.js";
 import {
   topNavHTML,
   sidebarHTML,
@@ -89,8 +90,13 @@ async function render() {
         title = "Not found";
         notFoundView(main, "This component");
       } else {
-        title = found.comp.name;
-        detailView(main, { index, meta: found.meta, comp: found.comp, tab: query.tab });
+        const mod = await loadModule(found.meta.id);
+        if (mod) {
+          title = found.comp.name;
+          detailView(main, { index, meta: found.meta, comp: found.comp, mod, tab: query.tab });
+        } else {
+          errorView(main, "The preview code for this component could not be loaded", render);
+        }
       }
     }
   } else if (section === "tag" && parts[1]) {

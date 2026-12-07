@@ -1,0 +1,146 @@
+/*
+ * Button (UI asset, draft 0.1.0). Plain CSS, no framework, no JS needed.
+ * Use a native <button> for actions and an <a> for navigation.
+ * Configure with data attributes: data-variant, data-size, data-radius,
+ * data-icon (none | start | end | only), data-block.
+ * States use native/ARIA attributes: disabled, aria-disabled, aria-busy, aria-pressed.
+ * Theme values come from CSS custom properties and fall back to light defaults.
+ */
+.ui-btn {
+  --btn-bg: transparent;
+  --btn-fg: var(--text, #0c1f1e);
+  --btn-border: transparent;
+  --btn-hover: color-mix(in srgb, var(--text, #0c1f1e) 8%, transparent);
+  --btn-h: 2.5rem;
+  --btn-px: 1rem;
+  --btn-fs: 0.875rem;
+  --btn-radius: 0.5rem;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-height: var(--btn-h);
+  padding: 0.25rem var(--btn-px);
+  font: inherit;
+  font-size: var(--btn-fs);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--btn-radius);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+/* Hover paints a translucent layer over the base color, so a solid button never turns see-through. */
+.ui-btn:hover { background-image: linear-gradient(var(--btn-hover), var(--btn-hover)); }
+.ui-btn:focus-visible { outline: 2px solid var(--focus, #0f766e); outline-offset: 2px; }
+.ui-btn:active { transform: translateY(0.5px); }
+
+.ui-btn svg {
+  flex: none;
+  width: 1.125em;
+  height: 1.125em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- variants ---- */
+.ui-btn[data-variant="primary"] {
+  --btn-bg: var(--primary, #0d9488);
+  --btn-fg: var(--on-primary, #04110f);
+  /* Move away from the text color so contrast does not drop: lighten under dark text, darken under white text. */
+  --btn-hover: color-mix(in srgb, var(--hover-shade, #fff) 14%, transparent);
+}
+.ui-btn[data-variant="secondary"] {
+  --btn-bg: var(--surface-3, #ecf2f2);
+  --btn-border: var(--hairline, rgba(0, 0, 0, 0.08));
+}
+.ui-btn[data-variant="outline"] { --btn-border: var(--border-strong, #b7c9c7); }
+.ui-btn[data-variant="ghost"] { --btn-fg: var(--muted, #4f6462); }
+.ui-btn[data-variant="ghost"]:hover { color: var(--text, #0c1f1e); }
+.ui-btn[data-variant="danger"] {
+  --btn-fg: var(--danger, #b91c1c);
+  --btn-border: var(--danger, #b91c1c);
+  --btn-hover: color-mix(in srgb, var(--danger, #b91c1c) 14%, transparent);
+}
+.ui-btn[data-variant="link"] {
+  --btn-fg: var(--accent, #0f766e);
+  --btn-h: auto;
+  --btn-px: 0.25rem;
+  min-height: 0;
+}
+.ui-btn[data-variant="link"]:hover { background-image: none; text-decoration: underline; }
+
+/* ---- size ---- */
+.ui-btn[data-size="sm"] { --btn-h: 2rem; --btn-px: 0.75rem; --btn-fs: 0.75rem; }
+.ui-btn[data-size="lg"] { --btn-h: 3rem; --btn-px: 1.25rem; --btn-fs: 1rem; }
+.ui-btn[data-variant="link"][data-size] { --btn-h: auto; min-height: 0; }
+
+/* ---- radius ---- */
+.ui-btn[data-radius="lg"] { --btn-radius: 0.75rem; }
+.ui-btn[data-radius="full"] { --btn-radius: 999px; }
+
+/* ---- layout helpers ---- */
+.ui-btn[data-block="true"] { display: flex; width: 100%; }
+.ui-btn[data-icon="only"] { width: var(--btn-h); padding-inline: 0; }
+.ui-btn[data-icon="only"] svg { width: 1.25em; height: 1.25em; }
+
+/* ---- states ---- */
+.ui-btn[aria-pressed="true"] {
+  color: var(--text, #0c1f1e);
+  background-color: color-mix(in srgb, var(--primary, #0d9488) 16%, transparent);
+  border-color: color-mix(in srgb, var(--primary, #0d9488) 55%, transparent);
+}
+.ui-btn[aria-pressed="true"] .ui-btn__fill { fill: var(--accent, currentColor); stroke: var(--accent, currentColor); }
+
+.ui-btn:disabled,
+.ui-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.ui-btn:disabled:hover,
+.ui-btn[aria-disabled="true"]:hover { background-image: none; }
+
+.ui-btn[aria-busy="true"] { cursor: progress; }
+.ui-btn[aria-busy="true"]::before {
+  content: "";
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-btn-spin 0.7s linear infinite;
+}
+@keyframes ui-btn-spin { to { transform: rotate(360deg); } }
+
+/* ---- group ---- */
+.ui-btn-group { display: inline-flex; }
+.ui-btn-group > .ui-btn { border-radius: 0; }
+.ui-btn-group > .ui-btn + .ui-btn { margin-left: -1px; }
+.ui-btn-group > .ui-btn:first-child { border-start-start-radius: var(--btn-radius); border-end-start-radius: var(--btn-radius); }
+.ui-btn-group > .ui-btn:last-child { border-start-end-radius: var(--btn-radius); border-end-end-radius: var(--btn-radius); }
+.ui-btn-group > .ui-btn:focus-visible,
+.ui-btn-group > .ui-btn[aria-pressed="true"] { z-index: 1; }
+
+/* ---- touch targets ---- */
+@media (pointer: coarse) {
+  .ui-btn:not([data-variant="link"]) { min-height: 2.75rem; }
+  .ui-btn[data-icon="only"] { min-width: 2.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-btn { transition: none; }
+  .ui-btn[aria-busy="true"]::before { animation: none; }
+}
+
+@media (forced-colors: active) {
+  .ui-btn { border-color: ButtonText; }
+  .ui-btn[aria-pressed="true"] { outline: 2px solid Highlight; }
+}

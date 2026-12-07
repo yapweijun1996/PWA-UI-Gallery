@@ -19,8 +19,18 @@
     { "id": "mobile", "label": "Mobile Components", "icon": "phone", "planned": 30 },
     { "id": "animation", "label": "Animation & Interaction", "icon": "sparkles", "planned": 30 }
   ],
-  "tags": ["react", "tailwind", "radix", "pwa", "accessibility", "ai-agent", "erp", "ecommerce", "data-display", "layout", "html", "css"],
+  "tags": ["react", "tailwind", "radix", "pwa", "accessibility", "ai-agent", "erp", "ecommerce", "data-display", "layout", "html", "css", "basic", "action"],
   "components": [
+    {
+      "id": "button",
+      "name": "Button",
+      "category": "basic",
+      "kind": "COMPONENT",
+      "summary": "Triggers an action. A native button with variants, sizes, icons and loading, disabled and toggle states.",
+      "tags": ["basic", "action", "html", "css", "react", "pwa"],
+      "lifecycle": "DRAFT",
+      "href": "registry/button/button.json"
+    },
     {
       "id": "card",
       "name": "Card",

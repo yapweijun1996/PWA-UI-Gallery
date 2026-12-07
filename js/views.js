@@ -2,9 +2,8 @@
 import { esc, icon, toast, copyText, download, openText, initPopover, initTablist } from "./ui.js";
 import { highlight } from "./highlight.js";
 import { getJSON, getText } from "./registry.js";
-import { state, save, DEFAULT_PROPS } from "./state.js";
+import { state, save, getProps, resetProps, isStarred, toggleStar } from "./state.js";
 import { BRANDS, getThemePref, getBrand, setThemePref, setBrand, contrastRatio, token } from "./theme.js";
-import { EXAMPLE_RENDERERS, FEATURE_KEYS, mediaCard, metricCard, pricingCard, featureCard, reactUsage, htmlUsage } from "./examples.js";
 
 let selectMainTab = () => {};
 let themeHandler = null;
@@ -16,7 +15,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
    Shared pieces
    ========================================================= */
 export const TOP_NAV = [
-  { id: "components", label: "Components", icon: "grid", href: "#/components/data-display/card" },
+  { id: "components", label: "Components", icon: "grid", href: "#/components" },
   { id: "pages", label: "Pages", icon: "file", href: "#/pages" },
   { id: "design-system", label: "Design System", icon: "palette", href: "#/design-system" },
   { id: "playground", label: "Playground", icon: "play", href: "#/playground" },
@@ -109,8 +108,8 @@ export function listView(main, { index, title, lead, items }) {
             })
             .join("")}</ul>`
         : emptyState("Nothing published here yet", "These assets are planned (design only). Published components appear here once they are built.", {
-            href: "#/components/data-display/card",
-            label: "Open the Card component",
+            href: "#/components",
+            label: "See published components",
           })
     }`;
 }
@@ -118,7 +117,7 @@ export function listView(main, { index, title, lead, items }) {
 export function placeholderView(main, { title, text }) {
   main.innerHTML = `
     <header class="page-head"><h1 id="page-title" tabindex="-1">${esc(title)}</h1></header>
-    ${emptyState("Not built yet", text, { href: "#/components/data-display/card", label: "Back to Card" })}`;
+    ${emptyState("Not built yet", text, { href: "#/components", label: "Back to components" })}`;
 }
 
 export function notFoundView(main, what) {
@@ -142,14 +141,14 @@ export function errorView(main, message, retry) {
 /* =========================================================
    AI Agent (MCP) info (used by the Agent tab and /mcp)
    ========================================================= */
-function agentHTML(index, comp) {
+function agentHTML(index, comps) {
   const base = new URL("registry/", location.href).href;
-  const href = comp ? index.components.find((c) => c.id === comp.id)?.href : null;
-  const files = [
-    ["registry/index.json", "Index of categories, tags and published components"],
-    ...(href ? [[href, "Full machine-readable spec for this component"]] : []),
-    ...(comp ? comp.source_files.map((f) => [f.path, `Source (${f.media_type})`]) : []),
-  ];
+  const files = [["registry/index.json", "Index of categories, tags and published components"]];
+  for (const comp of comps) {
+    const href = index.components.find((c) => c.id === comp.id)?.href;
+    if (href) files.push([href, `${comp.name}: full machine-readable spec`]);
+    for (const f of comp.source_files) files.push([f.path, `${comp.name}: source (${f.media_type})`]);
+  }
   return `
     <div class="notice" role="note">
       ${icon("info")}
@@ -176,14 +175,14 @@ function agentHTML(index, comp) {
 }
 
 export async function mcpView(main, index) {
-  const comp = await getJSON("registry/card/card.json");
+  const comps = await Promise.all(index.components.map((c) => getJSON(c.href)));
   const json = JSON.stringify(index, null, 2);
   main.innerHTML = `
     <header class="page-head">
       <h1 id="page-title" tabindex="-1">AI Agent (MCP)</h1>
       <p>A standard, agent-readable UI asset library: find, understand and reuse components without scraping screenshots.</p>
     </header>
-    ${agentHTML(index, comp)}
+    ${agentHTML(index, comps)}
     <section class="panel code-block">
       <div class="panel-head"><h2>registry/index.json</h2>
         <button type="button" class="icon-btn" id="copyIdx" aria-label="Copy registry index JSON">${icon("copy")}</button></div>
@@ -204,8 +203,11 @@ const TABS = [
   { id: "agent", label: "AI Agent (MCP)", icon: "bot" },
 ];
 
-export function detailView(main, { index, meta, comp, tab }) {
+export function detailView(main, { index, meta, comp, mod, tab }) {
   const cat = index.categories.find((c) => c.id === comp.category);
+  const props = getProps(comp);
+  const cssFile = comp.source_files.find((f) => f.media_type === "text/css")?.path;
+  const cssName = cssFile?.split("/").pop();
   const activeTab = TABS.some((t) => t.id === tab) ? tab : "preview";
 
   main.innerHTML = `
@@ -223,15 +225,15 @@ export function detailView(main, { index, meta, comp, tab }) {
         <ul class="tag-row">${comp.tags.map((t) => `<li><a class="tag" href="#/tag/${encodeURIComponent(t)}">#${esc(t)}</a></li>`).join("")}</ul>
       </div>
       <div class="detail-actions">
-        <button type="button" class="btn btn--outline" id="starBtn" aria-pressed="${state.starred}">${icon("star", "icon--star")}<span>Favorite</span></button>
+        <button type="button" class="btn btn--outline" id="starBtn" aria-pressed="${isStarred(comp.id)}">${icon("star", "icon--star")}<span>Favorite</span></button>
         <button type="button" class="btn btn--outline" id="shareBtn">${icon("share")}<span>Share</span></button>
         <div class="menu-wrap">
           <button type="button" class="btn btn--primary" id="useBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="useMenu"><span>Use in Project</span>${icon("chevron-down")}</button>
           <div class="popover popover--menu" id="useMenu" role="menu" aria-label="Use in project" hidden>
             <button type="button" role="menuitem" data-act="copy-usage">${icon("copy")}Copy usage code</button>
-            <button type="button" role="menuitem" data-act="copy-css">${icon("copy")}Copy card.css</button>
+            ${cssFile ? `<button type="button" role="menuitem" data-act="copy-css">${icon("copy")}Copy ${esc(cssName)}</button>` : ""}
             <button type="button" role="menuitem" data-act="copy-url">${icon("code")}Copy registry JSON URL</button>
-            <button type="button" role="menuitem" data-act="download-json">${icon("download")}Download card.json</button>
+            <button type="button" role="menuitem" data-act="download-json">${icon("download")}Download ${esc(comp.id)}.json</button>
           </div>
         </div>
       </div>
@@ -249,7 +251,7 @@ export function detailView(main, { index, meta, comp, tab }) {
   const showTab = (id) => {
     panel.setAttribute("aria-labelledby", `tab-${id}`);
     const renderers = { preview: previewPanel, variants: variantsPanel, examples: examplesPanel, accessibility: a11yPanel, qa: qaPanel, agent: agentPanel };
-    renderers[id](panel, { index, meta, comp });
+    renderers[id](panel, { index, meta, comp, mod, props });
     const url = new URL(location.href);
     url.hash = `#/components/${comp.category}/${comp.id}${id === "preview" ? "" : `?tab=${id}`}`;
     history.replaceState(null, "", url);
@@ -264,10 +266,9 @@ export function detailView(main, { index, meta, comp, tab }) {
   /* header actions */
   const star = $("#starBtn", main);
   star.addEventListener("click", () => {
-    state.starred = !state.starred;
-    save();
-    star.setAttribute("aria-pressed", String(state.starred));
-    toast(state.starred ? "Saved to favorites (stored in this browser only)" : "Removed from favorites", { type: "success" });
+    const on = toggleStar(comp.id);
+    star.setAttribute("aria-pressed", String(on));
+    toast(on ? "Saved to favorites (stored in this browser only)" : "Removed from favorites", { type: "success" });
   });
   $("#shareBtn", main).addEventListener("click", async () => {
     const url = location.href;
@@ -286,34 +287,14 @@ export function detailView(main, { index, meta, comp, tab }) {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (!act) return;
     try {
-      if (act === "copy-usage") copyText((await filesFor(comp))[0].text(), "Usage code copied");
-      if (act === "copy-css") copyText(await getText("registry/card/card.css"), "card.css copied");
-      if (act === "copy-url") copyText(new URL("registry/card/card.json", location.href).href, "Registry URL copied");
-      if (act === "download-json") download("card.json", await getText("registry/card/card.json"), "application/json");
+      if (act === "copy-usage") copyText(mod.files(state.framework, props)[0].text(), "Usage code copied");
+      if (act === "copy-css") copyText(await getText(cssFile), `${cssName} copied`);
+      if (act === "copy-url") copyText(new URL(meta.href, location.href).href, "Registry URL copied");
+      if (act === "download-json") download(`${comp.id}.json`, await getText(meta.href), "application/json");
     } catch {
       toast("Could not read the file. Check your connection and try again.", { type: "error" });
     }
   });
-}
-
-/* =========================================================
-   Code files (Code panel)
-   ========================================================= */
-async function filesFor(comp) {
-  const p = state.props;
-  if (state.framework === "html") {
-    return [
-      { name: "index.html", lang: "html", label: "HTML", text: () => htmlUsage(p) },
-      { name: "card.css", lang: "css", label: "CSS", src: "registry/card/card.css" },
-      { name: "registry.json", lang: "json", label: "JSON", src: "registry/card/card.json" },
-    ];
-  }
-  return [
-    { name: "card.tsx", lang: "tsx", label: "TSX", text: () => reactUsage(p) },
-    { name: "ui/card.tsx", lang: "tsx", label: "TSX", src: "registry/card/react/card.tsx" },
-    { name: "card.css", lang: "css", label: "CSS", src: "registry/card/card.css" },
-    { name: "registry.json", lang: "json", label: "JSON", src: "registry/card/card.json" },
-  ];
 }
 
 /* =========================================================
@@ -325,55 +306,10 @@ const DEVICES = {
   mobile: { label: "Mobile", icon: "phone", w: 320, h: 640 },
 };
 
-const PROP_UI = [
-  { name: "variant", type: "select" },
-  { name: "size", type: "select" },
-  { name: "elevated", type: "switch" },
-  { name: "bordered", type: "switch" },
-  { name: "radius", type: "select" },
-];
-
-function previewGridHTML() {
-  const p = state.props;
-  return [mediaCard(p), metricCard(p), pricingCard(p), ...FEATURE_KEYS.map((k) => featureCard(p, k))].join("\n");
-}
-
-function demoStageHTML(tab) {
-  if (tab === "toast") {
-    return `<div class="stage-center">
-      <p class="stage-note">Toasts appear at the bottom of the screen and are announced to screen readers.</p>
-      <div class="btn-row">
-        <button type="button" class="btn btn--outline btn--sm" data-toast="success">Success toast</button>
-        <button type="button" class="btn btn--outline btn--sm" data-toast="info">Info toast</button>
-        <button type="button" class="btn btn--outline btn--sm" data-toast="error">Error toast</button>
-      </div>
-    </div>`;
-  }
-  if (tab === "dialog") {
-    return `<div class="stage-center">
-      <p class="stage-note">A native <code>&lt;dialog&gt;</code>: focus is trapped, Esc closes it, and focus returns to the button.</p>
-      <button type="button" class="btn btn--primary btn--sm" id="openNativeDialog">Open dialog</button>
-    </div>`;
-  }
-  return `<div class="stage-blur" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="specimen" role="group" aria-label="Confirm Action dialog (specimen)">
-      <div class="dialog__head">
-        <span class="dialog__icon">${icon("alert")}</span>
-        <h4>Confirm Action</h4>
-        <button type="button" class="icon-btn" aria-label="Close specimen" data-specimen="Closed">${icon("x")}</button>
-      </div>
-      <p>Are you sure you want to proceed? This action cannot be undone.</p>
-      <div class="dialog__actions">
-        <button type="button" class="btn btn--outline btn--sm" data-specimen="Cancelled">Cancel</button>
-        <button type="button" class="btn btn--primary btn--sm" data-specimen="Confirmed (demo only)">Confirm</button>
-      </div>
-    </div>`;
-}
-
-function propsRowsHTML(comp) {
+function propsRowsHTML(comp, props) {
   return comp.props
     .map((def) => {
-      const v = state.props[def.name];
+      const v = props[def.name];
       const id = `p-${def.name}`;
       const ctl =
         def.type === "boolean"
@@ -407,7 +343,7 @@ function tokenRows() {
     .join("");
 }
 
-function previewPanel(panel, { comp }) {
+function previewPanel(panel, { comp, mod, props }) {
   const brandOpts = BRANDS.map((b) => `<option value="${b.id}"${b.id === getBrand() ? " selected" : ""}>${esc(b.label)}</option>`).join("");
   const themePref = getThemePref();
   const dev = DEVICES[state.device] || DEVICES.desktop;
@@ -419,28 +355,15 @@ function previewPanel(panel, { comp }) {
         <div class="panel-head"><h2 id="live-h"><span class="live-dot" aria-hidden="true"></span>Live Preview</h2></div>
         <div class="device-wrap">
           <div class="device-frame" id="deviceFrame" data-device="${state.device}">
-            <div class="preview-grid" id="previewGrid">${previewGridHTML()}</div>
-
-            <section class="demo" aria-labelledby="demo-h">
+            <div class="${mod.previewClass}" id="previewGrid">${mod.previewHTML(props)}</div>
+            ${
+              mod.demo
+                ? `<section class="demo" aria-labelledby="demo-h">
               <h3 id="demo-h">Interactive Demo</h3>
-              <div class="btn-row">
-                <button type="button" class="btn btn--primary" data-demo-btn="Primary">Primary</button>
-                <button type="button" class="btn btn--outline" data-demo-btn="Secondary">Secondary</button>
-                <button type="button" class="btn btn--ghost" data-demo-btn="Ghost">Ghost</button>
-                <button type="button" class="btn btn--danger" data-demo-btn="Destructive">Destructive</button>
-              </div>
-              <div class="field-row">
-                <label class="search-field"><span class="visually-hidden">Search components</span>${icon("search")}<input type="search" placeholder="Search components..."></label>
-                <select aria-label="Demo option"><option>Option A</option><option>Option B</option><option>Option C</option></select>
-                <button type="button" role="switch" class="switch" id="demoSwitch" aria-checked="true" aria-label="Demo toggle"><span class="switch__thumb"></span></button>
-              </div>
-              <div class="seg-tabs" role="tablist" aria-label="Overlay demos" id="demoTabs">
-                ${[["modal", "Open Modal"], ["toast", "Show Toast"], ["dialog", "Show Dialog"]]
-                  .map(([id, l]) => `<button type="button" role="tab" data-id="${id}" id="dtab-${id}" aria-controls="demoStage" aria-selected="${state.demoTab === id}" tabindex="${state.demoTab === id ? 0 : -1}">${l}</button>`)
-                  .join("")}
-              </div>
-              <div class="demo-stage" id="demoStage" role="tabpanel" aria-labelledby="dtab-${state.demoTab}">${demoStageHTML(state.demoTab)}</div>
-            </section>
+              <div class="demo-body" id="demoBody">${mod.demo.html(props)}</div>
+            </section>`
+                : ""
+            }
           </div>
         </div>
       </section>
@@ -500,43 +423,22 @@ function previewPanel(panel, { comp }) {
     </div>
   </div>`;
 
-  wirePreview(panel, comp);
+  wirePreview(panel, { comp, mod, props });
 }
 
-function wirePreview(panel, comp) {
+function wirePreview(panel, { comp, mod, props }) {
   const grid = $("#previewGrid", panel);
 
-  /* preview card buttons -> toast (no real actions in demo cards) */
-  grid.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    toast(b.textContent.trim() === "Upgrade" ? "Demo only. There is no checkout in this gallery." : `"${b.textContent.trim()}" clicked (demo)`);
-  });
+  /* Clicks inside the preview are demo-only. The component module decides what they do. */
+  grid.addEventListener("click", (e) => mod.onPreviewClick?.(e));
 
   /* ---- interactive demo ---- */
-  $$("[data-demo-btn]", panel).forEach((b) => b.addEventListener("click", () => toast(`${b.dataset.demoBtn} button clicked`)));
-  const sw = (el) => el.addEventListener("click", () => el.setAttribute("aria-checked", String(el.getAttribute("aria-checked") !== "true")));
-  sw($("#demoSwitch", panel));
-
-  const stage = $("#demoStage", panel);
-  const bindStage = () => {
-    $$("[data-toast]", stage).forEach((b) =>
-      b.addEventListener("click", () => {
-        const t = b.dataset.toast;
-        toast(t === "success" ? "Saved successfully" : t === "error" ? "Something went wrong. Try again." : "Heads up: this is an info message", { type: t });
-      })
-    );
-    $$("[data-specimen]", stage).forEach((b) => b.addEventListener("click", () => toast(b.dataset.specimen)));
-    $("#openNativeDialog", stage)?.addEventListener("click", () => openDemoDialog());
+  const demoBody = $("#demoBody", panel);
+  if (mod.demo) mod.demo.wire(demoBody, props);
+  const renderDemo = () => {
+    demoBody.innerHTML = mod.demo.html(props);
+    mod.demo.wire(demoBody, props);
   };
-  bindStage();
-  initTablist($("#demoTabs", panel), (id) => {
-    state.demoTab = id;
-    save();
-    stage.setAttribute("aria-labelledby", `dtab-${id}`);
-    stage.innerHTML = demoStageHTML(id);
-    bindStage();
-  });
 
   /* ---- code panel ---- */
   const body = $("#codeBody", panel);
@@ -565,7 +467,7 @@ function wirePreview(panel, comp) {
   };
 
   const buildFiles = async (keepIndex = true) => {
-    files = await filesFor(comp);
+    files = mod.files(state.framework, props);
     if (!keepIndex || state.file >= files.length) state.file = 0;
     fileTabs.innerHTML = files
       .map((f, i) => `<button type="button" role="tab" data-id="${i}" id="ftab-${i}" aria-controls="codeBody" aria-selected="${i === state.file}" tabindex="${i === state.file ? 0 : -1}"><span class="ext">${f.label}</span>${esc(f.name)}</button>`)
@@ -600,7 +502,7 @@ function wirePreview(panel, comp) {
   const renderPropsBody = () => {
     propsBody.setAttribute("aria-labelledby", `ptab-${propsTab}`);
     if (propsTab === "props") {
-      propsBody.innerHTML = `<div class="prop-table">${propsRowsHTML(comp)}</div><button type="button" class="btn btn--ghost btn--sm" id="resetProps">Reset to defaults</button>`;
+      propsBody.innerHTML = `<div class="prop-table">${propsRowsHTML(comp, props)}</div><button type="button" class="btn btn--ghost btn--sm" id="resetProps">Reset to defaults</button>`;
       $$("select[data-prop]", propsBody).forEach((s) => s.addEventListener("change", () => setProp(s.dataset.prop, s.value)));
       $$(".switch", propsBody).forEach((s) =>
         s.addEventListener("click", () => {
@@ -610,8 +512,7 @@ function wirePreview(panel, comp) {
         })
       );
       $("#resetProps", propsBody).addEventListener("click", () => {
-        state.props = { ...DEFAULT_PROPS };
-        save();
+        resetProps(comp);
         renderPropsBody();
         applyProps();
       });
@@ -619,10 +520,10 @@ function wirePreview(panel, comp) {
       propsBody.innerHTML = `<div class="table-scroll"><table class="data-table"><caption class="visually-hidden">Token contrast checks</caption><thead><tr><th scope="col">Pair</th><th scope="col">Values</th><th scope="col">Contrast</th></tr></thead><tbody>${tokenRows()}</tbody></table></div>
         <p class="muted-text">Text needs 4.5:1 (WCAG AA). Change the theme or brand below to re-check.</p>`;
     } else if (propsTab === "responsive") {
-      propsBody.innerHTML = `<p class="muted-text">Baseline widths for checks: <strong>320</strong>, <strong>768</strong> and <strong>1440</strong> CSS px, with no sideways scrolling. The preview above uses container queries, so cards reflow to the width you pick in <em>Responsive Preview</em>.</p>
+      propsBody.innerHTML = `<p class="muted-text">Baseline widths for checks: <strong>320</strong>, <strong>768</strong> and <strong>1440</strong> CSS px, with no sideways scrolling. ${mod.notes.responsive}</p>
         <p class="muted-text">Status: ${chip("NOT_RUN")} (manual overflow check not recorded yet).</p>`;
     } else {
-      propsBody.innerHTML = `<p class="muted-text">Accessibility status: ${chip(comp.accessibility.status)}. Cards are generic containers; interactive children keep native keyboard behavior.</p>
+      propsBody.innerHTML = `<p class="muted-text">Accessibility status: ${chip(comp.accessibility.status)}. ${mod.notes.a11y}</p>
         <button type="button" class="btn btn--outline btn--sm" id="goA11y">Open Accessibility tab</button>`;
       $("#goA11y", propsBody).addEventListener("click", () => selectMainTab("accessibility"));
     }
@@ -639,11 +540,12 @@ function wirePreview(panel, comp) {
   document.addEventListener("themechange", themeHandler);
 
   const applyProps = () => {
-    grid.innerHTML = previewGridHTML();
+    grid.innerHTML = mod.previewHTML(props);
+    if (mod.demo?.reactsToProps) renderDemo();
     refreshUsage();
   };
   const setProp = (name, value) => {
-    state.props[name] = value;
+    props[name] = value;
     save();
     applyProps();
   };
@@ -664,28 +566,18 @@ function wirePreview(panel, comp) {
   $("#brandSelect", panel).addEventListener("change", (e) => setBrand(e.target.value));
 }
 
-export function openDemoDialog() {
-  const dlg = document.getElementById("demoDialog");
-  dlg.returnValue = "";
-  dlg.showModal();
-}
-
 /* =========================================================
    Variants tab
    ========================================================= */
-function variantsPanel(panel, { comp }) {
-  const p = state.props;
+function variantsPanel(panel, { comp, mod, props }) {
   panel.innerHTML = `
     <h2 class="visually-hidden">Variants</h2>
-    <p class="lead">${comp.variants.length} variants. Each one only changes <code>data-variant</code>; size, elevation, border and radius follow your Props settings.</p>
+    <p class="lead">${comp.variants.length} variants. ${mod.notes.variantsLead}</p>
     <ul class="variant-grid">
       ${comp.variants
         .map(
           (v) => `<li class="variant">
-            <article class="ui-card" data-variant="${v}" data-size="${p.size}" data-elevated="${p.elevated}" data-bordered="${p.bordered}" data-radius="${p.radius}">
-              <div class="ui-card__header"><h3 class="ui-card__title">${v[0].toUpperCase() + v.slice(1)}</h3>
-              <p class="ui-card__description">Card with <code>variant="${v}"</code>.</p></div>
-            </article>
+            ${mod.variantHTML(props, v)}
             <div class="variant__bar"><code>data-variant="${v}"</code>
               <button type="button" class="btn btn--ghost btn--sm" data-use="${v}">Use in preview</button></div>
           </li>`
@@ -694,7 +586,7 @@ function variantsPanel(panel, { comp }) {
     </ul>`;
   $$("[data-use]", panel).forEach((b) =>
     b.addEventListener("click", () => {
-      state.props.variant = b.dataset.use;
+      props.variant = b.dataset.use;
       save();
       selectMainTab("preview");
       toast(`Variant set to ${b.dataset.use}`, { type: "success" });
@@ -705,29 +597,29 @@ function variantsPanel(panel, { comp }) {
 /* =========================================================
    Examples tab
    ========================================================= */
-function examplesPanel(panel, { comp }) {
+function examplesPanel(panel, { comp, mod, props }) {
   panel.innerHTML = `
     <p class="lead">${comp.examples.length} examples. The code beside each preview is the exact HTML being rendered. Text and numbers are demo content.</p>
     <div class="example-list">
       ${comp.examples
         .map((ex) => {
-          const html = EXAMPLE_RENDERERS[ex.id](state.props);
+          const html = mod.examples[ex.id](props);
           return `<section class="panel example" aria-labelledby="ex-${ex.id}">
             <div class="panel-head"><h2 id="ex-${ex.id}">${esc(ex.title)}</h2>
               <button type="button" class="icon-btn" data-copy="${ex.id}" aria-label="Copy ${esc(ex.title)} code">${icon("copy")}</button></div>
             <p class="muted-text">${esc(ex.description)}</p>
             <div class="example__body">
-              <div class="example__preview">${html}</div>
+              <div class="example__preview${mod.exampleLayout === "row" ? " example__preview--row" : ""}">${html}</div>
               <div class="code-scroll" tabindex="0" role="region" aria-label="${esc(ex.title)} source"><div class="code-grid"><pre><code>${highlight(html, "html")}</code></pre></div></div>
             </div>
           </section>`;
         })
         .join("")}
     </div>`;
-  $$("[data-copy]", panel).forEach((b) => b.addEventListener("click", () => copyText(EXAMPLE_RENDERERS[b.dataset.copy](state.props), "Example code copied")));
-  panel.addEventListener("click", (e) => {
-    const btn = e.target.closest(".example__preview button");
-    if (btn) toast(btn.textContent.trim() === "Upgrade" ? "Demo only. There is no checkout in this gallery." : `"${btn.textContent.trim()}" clicked (demo)`);
+  $$("[data-copy]", panel).forEach((b) => b.addEventListener("click", () => copyText(mod.examples[b.dataset.copy](props), "Example code copied")));
+  // Listen on an element that is rebuilt with the panel, so listeners never pile up across tab visits.
+  $(".example-list", panel).addEventListener("click", (e) => {
+    if (e.target.closest(".example__preview")) mod.onPreviewClick?.(e);
   });
 }
 
@@ -786,12 +678,12 @@ function qaPanel(panel, { comp }) {
     </div>`;
 }
 
-async function agentPanel(panel, { index, comp }) {
+async function agentPanel(panel, { index, meta, comp }) {
   const json = JSON.stringify(comp, null, 2);
   panel.innerHTML = `
-    ${agentHTML(index, comp)}
+    ${agentHTML(index, [comp])}
     <section class="panel code-block">
-      <div class="panel-head"><h2>registry/card/card.json</h2>
+      <div class="panel-head"><h2>${esc(meta.href)}</h2>
         <button type="button" class="icon-btn" id="copySpec" aria-label="Copy component JSON">${icon("copy")}</button></div>
       <pre class="code-plain"><code>${highlight(json, "json")}</code></pre>
     </section>`;

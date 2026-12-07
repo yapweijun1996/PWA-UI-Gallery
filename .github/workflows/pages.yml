@@ -23,8 +23,11 @@ jobs:
 
       - name: Check JavaScript syntax and JSON files
         run: |
-          for f in js/*.js sw.js; do node --check "$f"; done
-          for f in registry/index.json registry/card/card.json manifest.webmanifest; do
+          # "node --check file.js" skips ES module syntax errors, so read the file as a module from stdin.
+          for f in js/*.js js/components/*.js sw.js; do
+            node --input-type=module --check < "$f" || { echo "Syntax error in $f"; exit 1; }
+          done
+          for f in $(find registry -name '*.json') manifest.webmanifest; do
             node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))"
           done
 

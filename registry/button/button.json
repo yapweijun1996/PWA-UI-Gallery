@@ -1,0 +1,78 @@
+{
+  "schema_version": "0.1",
+  "id": "button",
+  "asset_id": null,
+  "registry_candidates": ["UIG-A001", "UIG-A002", "UIG-A003", "UIG-A004", "UIG-A005", "UIG-A008", "UIG-A011", "UIG-A013", "UIG-A023", "UIG-A024"],
+  "name": "Button",
+  "kind": "COMPONENT",
+  "category": "basic",
+  "summary": "Triggers an action. A native button with variants, sizes, icons and loading, disabled and toggle states.",
+  "tags": ["basic", "action", "html", "css", "react", "pwa"],
+  "revision": "0.1.0-draft",
+  "lifecycle": "DRAFT",
+  "frameworks": [
+    { "id": "html", "default": true, "status": "RUNS_IN_GALLERY" },
+    { "id": "react", "default": false, "status": "NOT_RUN" }
+  ],
+  "source_files": [
+    { "path": "registry/button/button.css", "media_type": "text/css", "frameworks": ["html", "react"] },
+    { "path": "registry/button/react/button.tsx", "media_type": "text/typescript-jsx", "frameworks": ["react"] }
+  ],
+  "props": [
+    { "name": "variant", "type": "enum", "values": ["primary", "secondary", "outline", "ghost", "danger", "link"], "default": "primary", "description": "Visual style of the button." },
+    { "name": "size", "type": "enum", "values": ["sm", "md", "lg"], "default": "md", "description": "Button size (sm | md | lg)." },
+    { "name": "icon", "type": "enum", "values": ["none", "start", "end", "only"], "default": "none", "description": "Icon position. \"only\" needs an aria-label." },
+    { "name": "radius", "type": "enum", "values": ["md", "lg", "full"], "default": "md", "description": "Corner rounding (md | lg | full)." },
+    { "name": "loading", "type": "boolean", "default": false, "description": "Show a spinner and block clicks (aria-busy)." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Native disabled state." },
+    { "name": "block", "type": "boolean", "default": false, "description": "Full-width button." }
+  ],
+  "variants": ["primary", "secondary", "outline", "ghost", "danger", "link"],
+  "examples": [
+    { "id": "icon-button", "title": "Icon button", "description": "Icon only. The accessible name comes from aria-label.", "behavior": "Markup only." },
+    { "id": "loading-button", "title": "Loading button", "description": "Shows a spinner with aria-busy while work is running.", "behavior": "Set aria-busy and aria-disabled to \"true\" while loading and remove them when done. The gallery wires this for the demo." },
+    { "id": "toggle-button", "title": "Toggle button", "description": "On/off button that reports its state with aria-pressed.", "behavior": "Flip aria-pressed between \"true\" and \"false\" on click. The gallery wires this for the demo." },
+    { "id": "button-group", "title": "Button group", "description": "Related buttons joined together; here one is pressed at a time.", "behavior": "Keep aria-pressed=\"true\" on the selected button only. The gallery wires this for the demo." },
+    { "id": "copy-button", "title": "Copy button", "description": "Copies text, then confirms with a changed label.", "behavior": "Call navigator.clipboard.writeText, then swap the label for a moment. Report failures visibly. The gallery wires this for the demo." },
+    { "id": "link-button", "title": "Link button", "description": "An anchor styled as a button, for navigation instead of actions.", "behavior": "Markup only. Use a real href." }
+  ],
+  "dependencies": [
+    { "id": "icons", "kind": "sprite", "status": "GALLERY_ONLY", "note": "Examples reference the gallery SVG sprite (#i-*). Bring your own icons elsewhere." }
+  ],
+  "accessibility": {
+    "status": "NOT_RUN",
+    "role": "Native button (or a link for navigation). Do not use a div with a click handler.",
+    "keyboard": "Tab focuses, Enter and Space activate. A disabled button leaves the tab order. A loading button keeps focus and uses aria-disabled.",
+    "contrast": "Text colors come from tokens checked against WCAG AA 4.5:1 (see the Theme tab). Disabled buttons are exempt but are dimmed, not hidden.",
+    "motion": "The loading spinner rotates; it stops under prefers-reduced-motion and the label still says what is happening.",
+    "checks_pending": ["icon-only buttons have an aria-label (manual)", "44px touch targets on coarse pointers (manual)", "screen reader pass", "forced-colors check"]
+  },
+  "usage_constraints": [
+    "Use a button for actions and a link for navigation.",
+    "Icon-only buttons must have an aria-label.",
+    "Keep the label text on danger buttons; do not rely on red alone.",
+    "Do not put real payment or credential actions behind demo buttons."
+  ],
+  "license": {
+    "decision": "PENDING",
+    "source": "original work for this gallery",
+    "redistribution": "DENIED_UNTIL_APPROVED",
+    "note": "Pending license/provenance review. Unknown or pending state blocks distribution."
+  },
+  "requirements": [
+    { "id": "UIG-R008", "title": "Asset detail", "acceptance": "Preview, source, docs, license, dependencies, version and known limitations available.", "status": "NOT_RUN" },
+    { "id": "UIG-R012", "title": "Property playground", "acceptance": "Typed controls update approved parameters, not arbitrary host HTML.", "status": "NOT_RUN" },
+    { "id": "UIG-R015", "title": "Copy snippet", "acceptance": "Clipboard action copies exact selected source; failure explicit.", "status": "NOT_RUN" },
+    { "id": "UIG-R030", "title": "Provenance", "acceptance": "Every asset records author/source, license evidence, notices, redistribution/modification permissions and revision.", "status": "NOT_RUN" },
+    { "id": "UIG-R031", "title": "License gate", "acceptance": "Unknown or incompatible licenses block public distribution; no automatic inference.", "status": "NOT_RUN" },
+    { "id": "UIG-R043", "title": "Accessibility", "acceptance": "Target WCAG 2.2 AA applicable criteria; keyboard, labels, focus and contrast with manual checks.", "status": "NOT_RUN" },
+    { "id": "UIG-R044", "title": "Motion", "acceptance": "prefers-reduced-motion and user motion override; no mandatory nonessential animation.", "status": "NOT_RUN" },
+    { "id": "UIG-R045", "title": "Responsive layout", "acceptance": "320/768/1440 CSS px baseline; no unintended horizontal overflow.", "status": "NOT_RUN" }
+  ],
+  "agent": {
+    "access": "read-only",
+    "index": "registry/index.json",
+    "mcp_server": "NOT_IMPLEMENTED",
+    "note": "Agents can fetch this file and the files listed in source_files over HTTP. Nothing here executes asset code."
+  }
+}
